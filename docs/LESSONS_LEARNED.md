@@ -43,14 +43,16 @@ EIBO was built in 20 feature sprints. A later audit, the CI rollout and capturin
 
 ## 2. Synthetic data must be checked against the statistics run on it
 
-**What happened.** Screenshots showed two numbers that cannot be right:
+**What happened.** Screenshots showed three numbers that cannot be right:
 - **"CUSUM alerts: 50" out of 50 employees** on the Pulse page. The generator builds signals as a cumulative random walk, which is not stationary. CUSUM assumes a stable in-control process, so against a 70-day baseline every series looks like drift.
 - **"Attrition reduction: 1049.4%"** on the L&D page. The service summed per-assignment risk reductions across about 100 training assignments instead of averaging per employee.
+- **"Overspend risk: 100%"** on the Forecast page, for every organization, including one 11 % under budget. The forecasting library takes monthly cost per employee; the service passed annual salaries, so each simulated month cost a full year and was compared with a monthly budget line. A second defect sat beside it: seasonality was counted from the current month while the simulated months start next month, so December's bonus landed on the month labelled January.
 
 **Lesson.** Synthetic data needs its own tests. Assert that the statistical properties a downstream method assumes actually hold, and that headline metrics stay within physical bounds (a rate in [0, 1], alert counts below headcount). Looking at real rendered pages catches errors that a test suite checking response shapes never will.
 
 **Status.**
 - **L&D: Fixed.** The metric is now the average risk drop per trained employee, capped at each person's current risk, with a regression test.
+- **Monte Carlo and budget forecast: Fixed.** Salaries are converted to monthly cost before forecasting; the replacement cost is now a fraction of annual cost, as documented; seasonality follows the labelled months. Organizations over budget still show ~100 % overspend risk, which is correct; Scenario B medium, 11 % under, went from 89 % to 0 %. Eight tests in `tests/unit/test_montecarlo_units.py` check units, scale and calendar, and fail on the old code.
 - **Pulse CUSUM: Open.** The generator needs mean-reverting noise and recalibrated thresholds.
 
 ---

@@ -80,13 +80,15 @@ class MonteCarloSimulator:
 
         Args:
             employee_df: Snapshot with cost_col and optionally dept_col.
-            annual_budget: Planned annual budget (for exceedance calc).
+                         cost_col is each employee's MONTHLY cost.
+            annual_budget: Planned annual budget; each simulated month is
+                           compared with annual_budget / 12.
             attrition_result: Optional AttritionResult.scores DataFrame
                               with attrition_risk column. If provided,
                               per-employee monthly attrition probabilities
                               are derived from it; otherwise a uniform
                               rate is used.
-            cost_col: Cost column in employee_df.
+            cost_col: Monthly cost column in employee_df.
             dept_col: Department column in employee_df.
             monthly_attrition_rate: Baseline monthly probability of voluntary
                                     departure per employee (uniform fallback).
@@ -97,7 +99,8 @@ class MonteCarloSimulator:
         Returns:
             MonteCarloResult with fan chart and exceedance probability.
         """
-        costs = employee_df[cost_col].values.astype(float) if cost_col in employee_df.columns else np.full(len(employee_df), 60_000.0)
+        # Monthly cost per employee (fallback: 60,000 a year)
+        costs = employee_df[cost_col].values.astype(float) if cost_col in employee_df.columns else np.full(len(employee_df), 5_000.0)
         n_emp = len(costs)
         monthly_budget = annual_budget / 12
 
@@ -130,29 +133,32 @@ class MonteCarloSimulator:
         emp_monthly_cost = costs[np.newaxis, np.newaxis, :] * inflation_path[np.newaxis, :, np.newaxis] * cost_noise
         emp_monthly_cost[cumulative_gone] = 0.0
 
-        # Add replacement costs: one-time hit in the month attrition occurs
+        # Add replacement costs: one-time hit in the month attrition occurs,
+        # a fraction of the departing employee's ANNUAL cost (costs are monthly)
         n_departed_this_month = attrition_mask.sum(axis=2)            # (n_sims, horizon)
-        avg_cost = costs.mean() if n_emp > 0 else 60_000
-        replacement_hit = n_departed_this_month * avg_cost * replacement_cost_multiplier
+        avg_annual_cost = costs.mean() * 12 if n_emp > 0 else 60_000
+        replacement_hit = n_departed_this_month * avg_annual_cost * replacement_cost_multiplier
 
         # Total monthly spend
         monthly_spend = emp_monthly_cost.sum(axis=2) + replacement_hit  # (n_sims, horizon)
 
-        # Seasonal bonus spike in December (month index based on current date)
-        start_month = pd.Timestamp.today().month
-        for m in range(self._horizon):
-            cal_month = (start_month + m - 1) % 12 + 1
+        # Simulated months start next month; seasonality must use the same calendar
+        # (deriving it from the current month shifted every effect by one month,
+        # e.g. December's bonus landed on the month labelled January).
+        future_dates = pd.date_range(
+            start=pd.Timestamp.today().replace(day=1) + pd.DateOffset(months=1),
+            periods=self._horizon,
+            freq="MS",
+        )
+
+        # Seasonal bonus spike in December, smaller mid-year adjustment
+        for m, cal_month in enumerate(future_dates.month):
             if cal_month == 12:
                 monthly_spend[:, m] *= 1.08
             elif cal_month in (6, 7):
                 monthly_spend[:, m] *= 1.02
 
         # Fan chart
-        future_dates = pd.date_range(
-            start=pd.Timestamp.today().replace(day=1) + pd.DateOffset(months=1),
-            periods=self._horizon,
-            freq="MS",
-        )
 
         p10 = np.percentile(monthly_spend, 10, axis=0)
         p50 = np.percentile(monthly_spend, 50, axis=0)

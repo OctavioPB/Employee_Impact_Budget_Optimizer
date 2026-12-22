@@ -188,5 +188,5 @@ python -m mcp_server --transport http            # http://127.0.0.1:8790/mcp
 
 - The data is the synthetic demo organization. The web app's real-data path (`demo=false`) is not implemented, so neither is it here.
 - Attrition risk is a heuristic, not the trained model (see [Applied AI](APPLIED_AI.md)).
-- The Monte Carlo budget forecast is not exposed: its overspend probability compares annual trajectories against a monthly budget line and is being fixed.
+- The budget forecast and Monte Carlo stress test are not exposed as tools yet. Their unit defect (annual salaries compared with a monthly budget line) is fixed; adding a `budget_outlook` tool is a candidate next step.
 - Built on the official `mcp` Python SDK 2.x (`MCPServer`). Code written for SDK 1.x (`FastMCP`) does not run on it.

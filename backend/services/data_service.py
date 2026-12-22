@@ -523,7 +523,8 @@ def build_forecast_data(scenario: str, size: str) -> dict:
 
     org = get_org(scenario.upper(), size.lower())
     emp_df = org.employees.copy()
-    emp_df["total_cost"] = emp_df["annual_salary"]
+    # The forecasting library works in monthly cost; salaries are annual.
+    emp_df["total_cost"] = emp_df["annual_salary"] / 12.0
 
     result = forecast_budget(emp_df, dept_col="department", cost_col="total_cost")
 
@@ -557,7 +558,10 @@ def build_montecarlo_data(scenario: str, size: str) -> dict:
 
     org = get_org(scenario.upper(), size.lower())
     emp_df = org.employees.copy()
-    emp_df["total_cost"] = emp_df["annual_salary"]
+    # Monthly cost per employee: the simulator compares each month's spend with
+    # annual_budget / 12, so annual salaries must be converted. Passing them
+    # unconverted made every simulated month cost a full year (P(overspend) = 1).
+    emp_df["total_cost"] = emp_df["annual_salary"] / 12.0
     annual_budget = float(org.teams["annual_budget"].sum())
 
     # Per-employee attrition risk (0-100) — same heuristic as the dashboard

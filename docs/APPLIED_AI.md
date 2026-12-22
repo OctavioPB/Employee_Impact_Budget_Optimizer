@@ -171,7 +171,7 @@ The L&D optimizer reuses the same ILP pattern. It uses binary variables `y_{i,t}
   - **Hiring costs:** replacement cost overruns, triggered when someone departs.
 - Returns P10/P50/P90 fan-chart bands and the probability of exceeding the budget in each month.
 
-Both are live in the web app.
+Both are live in the web app. Both work in **monthly** cost per employee: the service converts annual salaries before calling them, and each simulated month is compared with `annual_budget / 12`. A departure removes that person's monthly cost from then on and adds a one-time replacement cost of 25 % of their annual cost; departed people are not backfilled, so simulated payroll drifts down over the horizon.
 
 ---
 
