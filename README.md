@@ -88,6 +88,7 @@ All screenshots show **Scenario A (Growing Company), small org (50 employees)** 
 | [MCP Server](docs/MCP_SERVER.md) | How managers and people analysts use EIBO from Claude Desktop, Claude Code or another MCP client |
 | [Business Value](docs/BUSINESS_VALUE.md) | Which decisions EIBO informs, who uses it, and what it does not do |
 | [Lessons Learned](docs/LESSONS_LEARNED.md) | What went wrong, how it was fixed, and what is still open |
+| [Thesis](docs/thesis/README.md) | An academic review of the platform, in English and Spanish: design, audit, evaluation and limits ([PDF](docs/thesis/Thesis.pdf) · [PDF en español](docs/thesis/Thesis-esp.pdf)) |
 
 ---
 
@@ -1248,6 +1249,7 @@ cd frontend && npm run build
 | [`docs/MCP_SERVER.md`](docs/MCP_SERVER.md) | Managers, people analysts, admins | Using EIBO from Claude Desktop / Claude Code: setup, roles, privacy, tools, prompts |
 | [`docs/BUSINESS_VALUE.md`](docs/BUSINESS_VALUE.md) | CHROs, finance leaders, HRBPs, legal | The decisions EIBO informs, capability value, appropriate use and limits |
 | [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md) | Everyone | Problems found after the feature sprints, how they were handled, open items |
+| [`docs/thesis/`](docs/thesis/README.md) | Reviewers, technical evaluators, academics | Academic review in English and Spanish (23 pages each, PDF and HTML source) |
 | [`docs/user_guide/quickstart.md`](docs/user_guide/quickstart.md) | New users | Getting started with the demo |
 | [`docs/admin_guide/deployment.md`](docs/admin_guide/deployment.md) | Operators | Deployment and configuration |
 | [`docs/developer_guide/contributing.md`](docs/developer_guide/contributing.md) | Contributors | Contribution workflow |
