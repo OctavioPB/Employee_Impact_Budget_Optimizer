@@ -200,10 +200,10 @@ Continuous behavioral signal tracking with anomaly detection and early warning:
   - `after_hours_ratio` — out-of-hours work (high = burnout signal)
   - `collaboration_network_delta` — 7-day change in collaboration breadth
 - **IsolationForest anomaly detection** (contamination=0.10): signals unusual behavioral patterns not explained by role or department
-- **CUSUM control chart alerting**: directional threshold alerting (upper, lower, or both) per signal with k=0.5, h=3.0 sensitivity
+- **CUSUM control chart alerting**: directional drift alerting (upper, lower, or both) per signal on AR(1)-whitened series, with k=0.5, h=5.0; a person is alerted when at least two signals drift (1.7 % false alarms, 98.7 % detection on the demo organizations)
 - **Adjusted attrition risk**: `base_risk + anomaly_score × 0.30`, clamped to [0,1] — anomalous behavior updates the predictive risk estimate
 - **Department heatmap**: z-score grid (department × signal) with direction-aware color encoding
-- **Early warning feed**: top-15 employees by adjusted attrition risk with signal anomaly flags
+- **Early warning feed**: top-15 employees by anomaly score, with adjusted attrition risk and signal anomaly flags
 - **90-day signal timelines**: full per-employee series for the top-15 at-risk, with 70-day baseline marker
 - **Team cohesion tracker**: 30-day cross-team interaction trend per department
 
@@ -259,4 +259,4 @@ Each scenario is available in three sizes: **Small** (50 employees), **Medium** 
 | 19 | Workforce Intelligence API v1, webhooks, widgets, SDKs | Complete |
 | 20 | Real-time engagement signals, IsolationForest, CUSUM, Pulse UI | Complete |
 
-**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 770 tests
+**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 780 tests

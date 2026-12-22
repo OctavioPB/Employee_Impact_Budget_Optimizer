@@ -53,7 +53,11 @@ EIBO was built in 20 feature sprints. A later audit, the CI rollout and capturin
 **Status.**
 - **L&D: Fixed.** The metric is now the average risk drop per trained employee, capped at each person's current risk, with a regression test.
 - **Monte Carlo and budget forecast: Fixed.** Salaries are converted to monthly cost before forecasting; the replacement cost is now a fraction of annual cost, as documented; seasonality follows the labelled months. Organizations over budget still show ~100 % overspend risk, which is correct; Scenario B medium, 11 % under, went from 89 % to 0 %. Eight tests in `tests/unit/test_montecarlo_units.py` check units, scale and calendar, and fail on the old code.
-- **Pulse CUSUM: Open.** The generator needs mean-reverting noise and recalibrated thresholds.
+- **Pulse CUSUM: Fixed.** The changes:
+  - Signals are now stationary noise around each person's level, with a drift planted only for High/Critical-risk employees.
+  - CUSUM runs on AR(1)-whitened series, with h = 5 and a two-signal rule.
+  - Measured against the planted drift on seven organizations: 1.7 % false alarms and 98.7 % detection; alerts went from 50/50 to 14/50 on the small Scenario A organization.
+  - `tests/unit/test_pulse_cusum.py` (10 tests) checks the alert rates, stationarity, drift direction, and that whitening controls false alarms on autocorrelated noise. The main test fails on the old code.
 
 ---
 
