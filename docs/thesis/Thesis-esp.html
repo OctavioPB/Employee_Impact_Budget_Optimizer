@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EIBO · Employee Impact &amp; Budget Optimizer: una revisión académica</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #003366; --primary-80: #1A4D80; --primary-60: #336699; --primary-30: #99BBDD; --primary-10: #E0EAF4;
+  --gold: #C8982A; --gold-light: #E8C46A; --dark: #1C1C2E; --mid: #6B7280; --light: #F4F6F9; --white: #FFFFFF;
+  --green: #27B97C; --green-ice: #E0F7EF; --red: #E03448; --red-ice: #FDE7EA; --orange: #F07020; --orange-ice: #FEF0E6;
+  --purple: #7C4DBD; --purple-ice: #EFE8F8;
+  --fd: 'Fraunces', Georgia, serif; --fb: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--white); color: var(--dark); font-family: var(--fb);
+  font-size: 9.1pt; line-height: 1.43; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.5in 0.6in 0.66in; position: relative; overflow: hidden;
+  page-break-after: always; break-after: page; }
+.page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); }
+.foot { position: absolute; bottom: 0.32in; left: 0.62in; right: 0.62in; display: flex; justify-content: space-between;
+  font-size: 7.2pt; color: var(--mid); border-top: 1px solid var(--primary-10); padding-top: 5px; }
+.foot b { font-family: var(--fd); color: var(--primary); font-weight: 600; letter-spacing: .5px; }
+.foot b i { color: var(--gold); }
+.eyebrow { font-size: 7.4pt; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); font-weight: 600;
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); display: inline-block; }
+h1 { font-family: var(--fd); font-weight: 300; font-size: 19pt; line-height: 1.1; color: var(--primary); margin: 0 0 6px; }
+h1 em { font-style: italic; color: var(--gold); }
+h2 { font-family: var(--fd); font-weight: 400; font-size: 11.6pt; color: var(--primary); margin: 8px 0 2px; }
+h3 { font-size: 9.6pt; font-weight: 600; color: var(--primary-80); margin: 8px 0 2px; }
+p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+.lead { font-size: 9.7pt; color: var(--primary-80); margin-bottom: 6px; }
+code, .mono { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 8.2pt; color: var(--primary-80);
+  background: var(--primary-10); padding: 0 3px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; margin: 3px 0 6px; }
+th { background: var(--primary); color: #fff; font-weight: 500; font-size: 6.9pt; letter-spacing: 1.1px; text-transform: uppercase;
+  text-align: left; padding: 3px 5px; }
+td { padding: 2.6px 5px; border-bottom: 1px solid var(--primary-10); vertical-align: top; }
+tr:nth-child(even) td { background: #F7FAFD; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.cap { font-size: 7.6pt; color: var(--mid); margin: -2px 0 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.box { background: var(--primary-10); border-left: 3px solid var(--primary); padding: 7px 11px; border-radius: 0 6px 6px 0; margin: 6px 0 8px; }
+.box.gold { background: #FBF4E4; border-left-color: var(--gold); }
+.box.red { background: var(--red-ice); border-left-color: var(--red); }
+.box.green { background: var(--green-ice); border-left-color: var(--green); }
+.box h4 { margin: 0 0 3px; font-size: 7.2pt; letter-spacing: 2.4px; text-transform: uppercase; color: var(--primary); }
+.box.gold h4 { color: #8A6512; } .box.red h4 { color: #9B1C2C; } .box.green h4 { color: #0D5C3A; }
+.box p, .box li { font-size: 8.1pt; margin-bottom: 2px; }
+ul, ol { margin: 0 0 6px 16px; padding: 0; } li { margin-bottom: 2px; }
+.badge { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 7pt; font-weight: 600; white-space: nowrap; }
+.b-acc { background: var(--green-ice); color: #0D5C3A; } .b-rej { background: var(--red-ice); color: #9B1C2C; }
+.b-pro { background: var(--orange-ice); color: #8A3A08; } .b-sup { background: #ECEEF2; color: #4B5563; }
+.b-na { background: var(--purple-ice); color: #4B2A85; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
+.stat { background: var(--light); border-radius: 6px; padding: 7px 9px; }
+.stat .v { font-family: var(--fd); font-size: 17pt; font-weight: 300; color: var(--dark); line-height: 1; }
+.stat .v small { font-size: 8pt; color: var(--gold); font-family: var(--fb); }
+.stat .l { font-size: 6.8pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mid); margin-top: 3px; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 7.8pt; }
+.bar .lab { width: 190px; text-align: right; color: var(--mid); flex-shrink: 0; }
+.bar .track { flex: 1; height: 15px; background: var(--light); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; color: #fff; font-size: 7pt; font-weight: 600; display: flex; align-items: center; padding-left: 6px; }
+.flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; margin: 6px 0; }
+.flow .st { flex: 1 1 0; min-width: 0; background: var(--primary-10); border-radius: 5px; padding: 5px 6px; font-size: 7.2pt; line-height: 1.3; }
+.flow .st b { display: block; color: var(--primary); font-size: 7.6pt; }
+.flow .st.g { background: #FBF4E4; } .flow .st.r { background: var(--red-ice); } .flow .st.gr { background: var(--green-ice); }
+.flow .ar { align-self: center; color: var(--gold); font-weight: 700; }
+img.shot { width: 100%; border: 1px solid var(--primary-10); border-radius: 5px; display: block; }
+.fig { margin: 4px 0 8px; }
+/* cover */
+.cover { background: var(--primary); color: #fff; padding: 0.9in 0.8in;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px; }
+.cover::before { height: 6px; }
+.cover .series { font-size: 8pt; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light); }
+.cover h1 { color: #fff; font-size: 34pt; margin-top: 1.2in; }
+.cover h1 em { color: var(--gold-light); }
+.cover .sub { font-family: var(--fd); font-weight: 300; font-size: 13pt; color: #D7E3F0; max-width: 5.6in; margin-top: 14px; }
+.cover .ed { display: inline-block; margin-top: 22px; border: 1px solid var(--gold); color: var(--gold-light); padding: 4px 12px;
+  border-radius: 14px; font-size: 8pt; letter-spacing: 2.5px; text-transform: uppercase; }
+.cover .meta { position: absolute; bottom: 0.9in; left: 0.8in; right: 0.8in; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+.cover .meta .k { font-size: 7pt; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 4px; }
+.cover .meta .vv { font-size: 10pt; color: #fff; } .cover .meta .vv span { display: block; font-size: 8.5pt; color: #B8CBE0; }
+.cover .mono-mark { position: absolute; top: 0.85in; right: 0.8in; font-family: var(--fd); font-weight: 600; font-size: 22pt; color: #fff; }
+.cover .mono-mark i { color: var(--gold-light); }
+.cover .disc { margin-top: 26px; max-width: 5.8in; font-size: 8.4pt; color: #C9D7E6; border-left: 2px solid var(--gold); padding-left: 12px; }
+.toc { columns: 1; font-size: 9pt; }
+.toc div { display: flex; gap: 8px; padding: 3.2px 0; border-bottom: 1px dotted var(--primary-30); }
+.toc div span:first-child { width: 26px; color: var(--gold); font-weight: 600; }
+.toc div span:nth-child(2) { flex: 1; } .toc div span:last-child { color: var(--mid); }
+.kw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.kw span { font-size: 7pt; padding: 1px 8px; border-radius: 10px; background: var(--primary-10); color: var(--primary-80); }
+.small { font-size: 8pt; } .muted { color: var(--mid); }
+.page.tight { font-size: 8.75pt; line-height: 1.38; }
+.page.tight table { font-size: 7.5pt; } .page.tight td { padding: 2.2px 5px; }
+.page.tight .box p, .page.tight .box li { font-size: 7.8pt; }
+</style>
+
+</head>
+<body>
+
+<section class="page cover">
+  <div class="series">OPB Reference Series · Revisión académica</div>
+  <div class="mono-mark">O<i>PB</i></div>
+  <h1>La máquina sugiere.<br><em>Las personas deciden.</em></h1>
+  <div class="sub">Una revisión de ingeniería de una plataforma de apoyo a las decisiones de presupuesto de plantilla: puntuación de impacto,
+    análisis de la red de colaboración, optimización con restricciones, pronóstico y auditoría de equidad; la auditoría que la puso a prueba;
+    y las interfaces que la exponen a las personas y a los modelos de lenguaje.</div>
+  <div class="ed">Edición 1 · estado del repositorio al 22 de diciembre de 2026</div>
+  <div class="disc">Este documento es una revisión técnica y crítica, no una propuesta comercial. Cada cifra se midió sobre el repositorio
+    (<span class="mono" style="background:transparent;color:#E8C46A">master</span> en el commit 5960e1c, pull request #17) con las pruebas y
+    los scripts descritos en el §6, o proviene de la investigación publicada que se cita en las referencias. Todas las organizaciones son
+    sintéticas: todavía no hay ningún resultado con datos reales de empleados ni con usuarios reales. La auditoría, las correcciones y las mediciones
+    se hicieron con un agente de programación de IA bajo la dirección del dueño del producto; el dueño eligió los cambios de puntuación y de optimización.</div>
+  <div class="meta">
+    <div><div class="k">Autor</div><div class="vv">Octavio Pérez Bravo<span>Data &amp; AI Strategy Architect</span></div></div>
+    <div><div class="k">Sistema estudiado</div><div class="vv">EIBO · Employee Impact &amp; Budget Optimizer<span>Repositorio al 22 dic 2026</span></div></div>
+    <div><div class="k">Fecha</div><div class="vv">Diciembre de 2026<span>Edición 1</span></div></div>
+  </div>
+</section>
+
+
+<section class="page tight" id="sabs">
+  <div class="eyebrow">Contenido</div>
+  <h1>Índice</h1>
+  <div class="toc">
+    <div><span>—</span><span>Resumen</span><span class="tp" data-ref="sabs"></span></div>
+    <div><span>1</span><span>Introducción: problema, preguntas de investigación y alcance</span><span class="tp" data-ref="s1"></span></div>
+    <div><span>2</span><span>Contexto: la decisión de presupuesto de plantilla y su regulación</span><span class="tp" data-ref="s2"></span></div>
+    <div><span>3</span><span>Valor de negocio: hipótesis, usuarios, costos y posición</span><span class="tp" data-ref="s3"></span></div>
+    <div><span>4</span><span>Marco teórico I: impacto, redes y rotación</span><span class="tp" data-ref="s4"></span></div>
+    <div><span>5</span><span>Marco teórico II: optimización, pronóstico, monitoreo y equidad</span><span class="tp" data-ref="s5"></span></div>
+    <div><span>6</span><span>Metodología: ciencia del diseño y luego una auditoría con protocolo de medición</span><span class="tp" data-ref="s6"></span></div>
+    <div><span>7</span><span>Arquitectura: dos niveles de analítica y una sola ruta de petición</span><span class="tp" data-ref="s7"></span></div>
+    <div><span>8</span><span>Datos: organizaciones sintéticas, determinismo y estado</span><span class="tp" data-ref="s8"></span></div>
+    <div><span>9</span><span>Puntuación de impacto: de ocho copias de un sustituto del salario a un solo modelo</span><span class="tp" data-ref="s9"></span></div>
+    <div><span>10</span><span>Riesgo de rotación y red de colaboración: qué está en la aplicación y qué sigue en la biblioteca</span><span class="tp" data-ref="s10"></span></div>
+    <div><span>11</span><span>Optimización I: restricciones que la interfaz prometía</span><span class="tp" data-ref="s11"></span></div>
+    <div><span>12</span><span>Optimización II: un objetivo que dejó de premiar el número de personas</span><span class="tp" data-ref="s12"></span></div>
+    <div><span>13</span><span>Pronóstico y monitoreo: dos resultados que no pueden ser ciertos</span><span class="tp" data-ref="s13"></span></div>
+    <div><span>14</span><span>Equidad, equidad salarial, resiliencia, salud y aprendizaje</span><span class="tp" data-ref="s14"></span></div>
+    <div><span>15</span><span>Interfaces: diecinueve páginas para personas, trece herramientas para modelos de lenguaje</span><span class="tp" data-ref="s15"></span></div>
+    <div><span>16</span><span>Seguridad e ingeniería: endurecimiento, CI y cadena de suministro</span><span class="tp" data-ref="s16"></span></div>
+    <div><span>17</span><span>Evaluación: pruebas, desempeño y lo que establecen</span><span class="tp" data-ref="s17"></span></div>
+    <div><span>18</span><span>Hallazgos que ninguna métrica mostró</span><span class="tp" data-ref="s18"></span></div>
+    <div><span>19</span><span>Revisión crítica: amenazas a la validez y límites</span><span class="tp" data-ref="s19"></span></div>
+    <div><span>20</span><span>Conclusión: respuestas a las preguntas de investigación y valor real</span><span class="tp" data-ref="s20"></span></div>
+    <div><span>—</span><span>Referencias</span><span class="tp" data-ref="sref"></span></div>
+  </div>
+  <div class="eyebrow" style="margin-top:10px">Resumen</div>
+  <p>Las organizaciones que deben ajustar su nómina a un presupuesto menor suelen decidir con tablas de salarios, evaluaciones de desempeño y el
+    criterio de sus gerentes, y nada de eso muestra lo que la organización pierde cuando se va una persona determinada. Esta revisión examina EIBO,
+    una plataforma de código abierto de apoyo a la decisión que puntúa el impacto organizacional de cada empleado, estima el riesgo de rotación,
+    analiza la red de colaboración, resuelve un programa lineal entero para encontrar el conjunto de puestos que conserva más capacidad dentro de un
+    presupuesto y audita el resultado en busca de impacto adverso. Nunca decide: cada resultado es una sugerencia que las personas pueden corregir.</p>
+  <p>La plataforma se construyó en veinte sprints de funcionalidad y después se auditó. La auditoría encontró que la aplicación web no usaba sus
+    propios modelos: ocho copias de una heurística convertían el "impacto" en casi una copia del salario (Spearman de 0.98–0.99 con el salario), y
+    dos restricciones del optimizador que la interfaz mostraba se ignoraban. Pasar todas las superficies por el modelo de la biblioteca bajó esa
+    correlación a 0.61–0.77; aplicar las restricciones y sustituir el objetivo por impacto ponderado por rango con un costo por persona subió la
+    retención del quintil superior de impacto, con el 80 % del gasto, de 5 de 10 a 10 de 10. Las 762 pruebas (71.4 % de cobertura) pasan; renderizar
+    cada página reveló defectos que ninguna prueba había visto, dos de los cuales siguen abiertos. El hallazgo central: la optimización y los controles
+    de privacidad ya hacen lo que dicen; si las puntuaciones miden la contribución real solo se puede resolver con datos y usuarios reales.</p>
+  <div class="kw"><span>people analytics</span><span>planeación de plantilla</span><span>programación lineal entera</span><span>análisis de redes organizacionales</span>
+    <span>equidad algorítmica</span><span>humano en el circuito</span><span>apoyo a la decisión</span><span>Model Context Protocol</span><span>ciencia del diseño</span></div>
+  <div class="foot"><b>O<i>PB</i></b><span>EIBO · Una revisión académica · O. Pérez Bravo</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page tight" id="s1">
+  <div class="eyebrow">01 · Introducción</div>
+  <h1>Una decisión de presupuesto que debe mantener <em>a la organización funcionando</em></h1>
+  <p class="lead">Cuando la nómina tiene que reducirse, la pregunta difícil no es cuánto ahorrar sino qué combinación de personas preserva la
+    capacidad de la organización para funcionar. La mayoría de las herramientas responde a otra pregunta.</p>
+  <h2>1.1 Motivación</h2>
+  <p>La presión presupuestal llega como una meta de costo, un congelamiento de contrataciones, una fusión o un sobregiro de fin de año. En todos los
+    casos, los líderes deciden qué puestos conservar con tres insumos: el salario y la plantilla, que dicen cuánto cuesta una persona pero no cuánto
+    cuesta perderla; las evaluaciones de desempeño, que miran hacia atrás y no ven el valor estructural; y el criterio de los gerentes, rico en
+    contexto pero inconsistente entre áreas e incapaz de sostener muchas restricciones a la vez. La persona que conecta a dos equipos, o la única que
+    entiende un sistema crítico, puede verse ordinaria en los tres. Las decisiones tomadas así eliminan conocimiento crítico, dejan equipos sin líder
+    y fragmentan la colaboración de maneras que solo aparecen meses después.</p>
+  <h2>1.2 Planteamiento del problema</h2>
+  <p>El proyecto pregunta si un sistema puede convertir "tenemos que gastar 20 % menos" en una configuración de puestos conservados que sea óptima
+    para restricciones explícitas, explicar por qué, revisarla en busca de impacto adverso y aun así dejar cada decisión, y su justificación, en
+    manos de las personas. Al construirlo surge una segunda pregunta: si esos resultados pueden exponerse en una interfaz web, una API pública y
+    clientes de modelos de lenguaje sin filtrar lo que el rol de cada usuario no debería ver.</p>
+  <h2>1.3 Preguntas de investigación</h2>
+  <table>
+    <tr><th>PI</th><th>Pregunta</th><th>Se responde en</th></tr>
+    <tr><td>PI1</td><td>¿Puede un optimizador producir escenarios de presupuesto que preserven de forma demostrable el funcionamiento de la organización (liderazgo, habilidades críticas) y que las personas puedan corregir por completo?</td><td>§11, §12, §17</td></tr>
+    <tr><td>PI2</td><td>¿Mide la puntuación de impacto la contribución y no el salario, y cómo lo sabríamos?</td><td>§9, §10, §19</td></tr>
+    <tr><td>PI3</td><td>¿Pueden servirse los resultados de people analytics a una interfaz, una API y un cliente LLM manteniendo el alcance por rol, el enmascaramiento de salarios y la privacidad?</td><td>§15, §16</td></tr>
+    <tr><td>PI4</td><td>¿Qué establece la evidencia propia de la plataforma, qué no, y cuál es su valor real en su etapa actual?</td><td>§17–§20</td></tr>
+  </table>
+  <h2>1.4 Contribuciones</h2>
+  <ul>
+    <li>Una descripción de la plataforma tal como está construida, que separa la biblioteca analítica de lo que la aplicación realmente calcula (§7–§10).</li>
+    <li>Un objetivo de optimización reformulado, impacto ponderado por rango con un costo fijo por persona, medido contra el objetivo de suma bruta en cuatro organizaciones y tres presupuestos (§12).</li>
+    <li>Un protocolo de medición para auditar software analítico: salidas deterministas comparadas antes y después de cada refactorización, tiempos sobre el conjunto más grande e inspección de cada página renderizada en ambos temas (§6).</li>
+    <li>Un catálogo de dieciséis defectos encontrados con ese protocolo, con el método que encontró cada uno, y un recuento honesto de los dos que siguen abiertos (§13, §18).</li>
+    <li>Un servidor Model Context Protocol que aplica el control de acceso por rol de la plataforma a los clientes de modelos de lenguaje y oculta los nombres por defecto (§15).</li>
+  </ul>
+  <h2>1.5 Alcance y convenciones</h2>
+  <p>La revisión cubre el repositorio al 22 de diciembre de 2026: 45 commits en la rama principal desde el 11 de mayo de 2026, el último de ellos la
+    fusión del pull request #17. No evalúa ninguna decisión real de plantilla. "Puntuación de impacto" es la puntuación de 0 a 100 del modelo del §9;
+    "percentil de impacto", su rango dentro de la organización. Según las reglas de lenguaje del proyecto, quien queda fuera de un plan sugerido está
+    "no retenido en la simulación".</p>
+  <div class="box">
+    <h4>Conflicto de interés</h4>
+    <p>El autor es el dueño del producto. La auditoría, la mayoría de las correcciones y todas las mediciones de esta revisión las produjo un agente de
+      programación de IA bajo la dirección del dueño; el dueño eligió los cambios de puntuación y de objetivo entre opciones que el agente le planteó.
+      Por eso la revisión cita solo mediciones registradas, reporta los defectos abiertos con la misma prominencia que las correcciones y trata la
+      automedición como una amenaza a la validez (§19).</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>1 · Introducción</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s2">
+  <div class="eyebrow">02 · Contexto</div>
+  <h1>Una decisión de mucho peso con <em>poco respaldo analítico</em></h1>
+  <h2>2.1 La brecha analítica</h2>
+  <p>People analytics ha pasado del reporte a la predicción, pero las revisiones del campo encuentran a la mayoría de las organizaciones todavía en el
+    reporte descriptivo, con poca evidencia que vincule la analítica con las decisiones (Marler y Boudreau, 2017). Aplicar IA a decisiones de recursos
+    humanos plantea dificultades específicas: los desenlaces son raros y ruidosos, los conjuntos de datos son pequeños, las decisiones tienen
+    consecuencias para las personas y la equidad y la explicabilidad no son opcionales (Tambe, Cappelli y Yakubovich, 2019). Los escenarios de
+    presupuesto son un caso claro: combinan una restricción de costo, requisitos estructurales y las carreras de las personas, y suelen modelarse en
+    hojas de cálculo que no sostienen ninguno de esos elementos a la vez.</p>
+  <h2>2.2 La organización detrás del organigrama</h2>
+  <p>El análisis de redes organizacionales muestra que el trabajo fluye por vínculos informales que la jerarquía no registra, y que unas pocas personas
+    suelen intermediar la mayor parte del flujo entre grupos (Cross y Parker, 2004). Su salida puede desconectar equipos aunque su puesto formal parezca
+    menor. La investigación sobre rotación añade que la salida se predice por el arraigo, el ajuste y el salario frente a las alternativas más que por
+    una sola evaluación (Griffeth, Hom y Gaertner, 2000; Mitchell et al., 2001). Ambas literaturas sostienen que el valor estructural debe medirse
+    directamente, que es lo que EIBO intenta.</p>
+  <h2>2.3 Regulación: la IA en el empleo es de alto riesgo</h2>
+  <table>
+    <tr><th>Instrumento</th><th>Qué exige</th><th>Relevancia para EIBO</th></tr>
+    <tr><td>Ley de IA de la UE, Reglamento (UE) 2024/1689</td><td>La IA usada en decisiones de promoción, terminación, asignación de tareas o evaluación del desempeño es de alto riesgo (Anexo III, punto 4); esos sistemas requieren supervisión humana (art. 14)</td><td>Diseño con humano en el circuito; correcciones y bitácora de auditoría</td></tr>
+    <tr><td>RGPD, arts. 22 y 88</td><td>Derecho a no ser objeto de decisiones exclusivamente automatizadas con efectos significativos; reglas específicas para datos laborales</td><td>La plataforma nunca decide; solo sugiere</td></tr>
+    <tr><td>EEOC, Uniform Guidelines (1978), 29 CFR 1607.4(D)</td><td>Una tasa de selección inferior a cuatro quintas partes de la del grupo más alto indica impacto adverso</td><td>Auditoría de equidad de puntuaciones y selecciones simuladas</td></tr>
+    <tr><td>Ley Local 144 de la Ciudad de Nueva York (2021)</td><td>Auditorías independientes de sesgo antes de usar herramientas automatizadas de decisión laboral (vigente desde julio de 2023)</td><td>El método de auditoría está integrado; la auditoría independiente, no</td></tr>
+    <tr><td>México, LFPDPPP (DOF, 20 de marzo de 2025)</td><td>Consentimiento, limitación de finalidad y deberes de seguridad para datos personales en posesión de particulares</td><td>Despliegue local; sin salida de datos; nombres ocultos al LLM</td></tr>
+  </table>
+  <p class="cap">Tabla 2.1. Normas que dan forma al diseño. La revisión no evalúa el cumplimiento legal; registra qué decisiones de diseño responden a qué norma.</p>
+  <h2>2.4 La confidencialidad como restricción de diseño</h2>
+  <p>Los datos de plantilla combinan salario, desempeño y salida prevista: pocos conjuntos de datos son más sensibles. Por eso el proyecto fijó cuatro
+    principios innegociables antes de escribir código: humano en el circuito, despliegue local sin enviar datos de empleados a servicios externos,
+    explicabilidad de cada puntuación y una pila de código abierto. Estos principios reaparecen como restricciones a lo largo de la revisión; el §15
+    muestra cómo el segundo dio forma a la interfaz para modelos de lenguaje, donde es más difícil de mantener.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>2 · Contexto</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s3">
+  <div class="eyebrow">03 · Valor de negocio</div>
+  <h1>Una hipótesis de valor, <em>argumentada y todavía no medida</em></h1>
+  <p class="lead">Nada de este capítulo se ha medido con un cliente. Plantea qué pretende cambiar la plataforma, para quién y a qué costo, para que la
+    evidencia de los capítulos posteriores pueda leerse frente a ello.</p>
+  <h2>3.1 Mecanismos de valor y estado de su evidencia</h2>
+  <table>
+    <tr><th>Mecanismo</th><th>Afirmación</th><th>Evidencia en esta revisión</th></tr>
+    <tr><td>Optimización con restricciones</td><td>Escenarios de presupuesto que conservan un líder por equipo y un titular por habilidad crítica, óptimos para las restricciones dadas</td><td><span class="badge b-acc">medido</span> en organizaciones sintéticas (§11–§12)</td></tr>
+    <tr><td>Riesgo estructural visible</td><td>Intermediarios de la red y titulares únicos de conocimiento identificados antes de decidir</td><td><span class="badge b-pro">parcial</span> la biblioteca lo calcula; la aplicación lee una marca del generador (§10)</td></tr>
+    <tr><td>Sesgo revisado antes de actuar</td><td>Regla de cuatro quintos y chi cuadrada sobre selecciones simuladas</td><td><span class="badge b-acc">implementado</span> con grupos sintéticos (§14)</td></tr>
+    <tr><td>Incertidumbre explícita</td><td>Pronósticos como bandas, probabilidad de sobregiro por mes</td><td><span class="badge b-rej">defectuoso</span> unidades incompatibles (§13)</td></tr>
+    <tr><td>Conversaciones de retención más tempranas</td><td>El riesgo, con su causa, llega a los gerentes a tiempo para actuar</td><td><span class="badge b-sup">sin medir</span> solo riesgo heurístico (§10)</td></tr>
+    <tr><td>Auditabilidad</td><td>Cada simulación, corrección y llamada a herramienta queda registrada</td><td><span class="badge b-acc">implementado</span> (§15–§16)</td></tr>
+  </table>
+  <h2>3.2 Usuarios</h2>
+  <p>Los directores de finanzas usan el tablero, el pronóstico y la simulación para ver dónde está la nómina y qué implica una meta. Los directores de
+    personas monitorean la salud organizacional y revisan la equidad antes de que avance un escenario. Los socios de negocio de RR. HH. y los gerentes
+    usan los resultados por persona para conversaciones de retención, dentro de sus propias áreas. Los equipos legal y de cumplimiento usan la auditoría
+    de equidad y la bitácora como evidencia del proceso. Los analistas de personas corren escenarios para el negocio; el §15 agrega una forma de que
+    gerentes y analistas lo hagan desde un asistente de IA.</p>
+  <h2>3.3 Estructura de costos</h2>
+  <h3>Licencias e infraestructura</h3>
+  <p>La pila es de código abierto (MIT, Apache 2.0, BSD) y corre en un solo nodo con Docker Compose: PostgreSQL, un backend FastAPI y la aplicación
+    React servida por nginx. No hay costo por usuario ni por consulta.</p>
+  <h3>Cómputo</h3>
+  <p>Todo, salvo la primera carga de una organización de 5,000 personas, responde en menos de 7 s en una laptop; esa primera carga tarda 28 s, más o
+    menos la mitad en generar la organización y la otra mitad en puntuarla (§17). Optimizar la organización grande toma menos de 1 s.</p>
+  <h3>El costo que importa</h3>
+  <p>Los costos reales son organizacionales: una fuente de datos de RR. HH. limpia, un responsable de la configuración de los modelos, gerentes
+    capaces de actuar ante una señal de riesgo y disposición a cambiar un escenario cuando la auditoría de equidad lo marca. Ninguno es un costo de
+    software; todos son condiciones previas para obtener valor.</p>
+  <h2>3.4 Posición</h2>
+  <p>Las suites de capital humano se centran en registros, reportes y planeación; las herramientas de análisis de redes, en los metadatos de colaboración;
+    la optimización de la retención bajo un presupuesto con restricciones estructurales rara vez la ofrece alguna de las dos. La combinación distintiva
+    de EIBO es optimización, estructura de red y equidad en un solo sistema de código abierto desplegado localmente. Su debilidad es igual de clara:
+    todavía no tiene evidencia de clientes.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>3 · Valor de negocio</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s4">
+  <div class="eyebrow">04 · Marco teórico I</div>
+  <h1>Los conceptos detrás del <em>impacto, la estructura y la salida</em></h1>
+  <h2>4.1 Una puntuación de impacto compuesta</h2>
+  <p>La biblioteca de EIBO define el impacto como una suma ponderada de cuatro componentes normalizados por mín-máx:
+    <span class="mono">impacto = 100 × (0.40·KPI + 0.30·red + 0.20·habilidades + 0.10·costo)</span>. El KPI usa el historial trimestral con un
+    promedio ponderado por recencia y una tendencia por mínimos cuadrados; la red usa la centralidad combinada; las habilidades combinan el dominio con
+    la escasez de las habilidades críticas y cuán pocas personas las tienen; el costo es un indicador del costo de reemplazo. Los compuestos ponderados
+    son transparentes y no necesitan etiquetas, pero sus pesos son una decisión de modelado y no una estimación, y su escala depende de cómo se
+    dispersan los componentes (§9).</p>
+  <table>
+    <tr><th>Componente</th><th class="n">Peso</th><th>Insumos</th><th>Construcción</th></tr>
+    <tr><td>KPI</td><td class="n">40 %</td><td>Puntuaciones trimestrales de KPI</td><td>Promedio ponderado por recencia (decaimiento exponencial) y pendiente por mínimos cuadrados</td></tr>
+    <tr><td>Red</td><td class="n">30 %</td><td>Aristas de colaboración ponderadas</td><td>Promedio de cuatro centralidades normalizadas (§4.2)</td></tr>
+    <tr><td>Habilidades</td><td class="n">20 %</td><td>Matriz empleado-habilidad, catálogo de habilidades</td><td>Dominio × escasez de mercado en habilidades críticas; frecuencia inversa de titulares</td></tr>
+    <tr><td>Costo</td><td class="n">10 %</td><td>Salario, nivel, antigüedad</td><td>Indicador del costo de reemplazo</td></tr>
+  </table>
+  <p class="cap">Tabla 4.1. Los cuatro componentes. Cada uno se normaliza por mín-máx sobre la organización antes de ponderarlo.</p>
+  <h2>4.2 Centralidad</h2>
+  <p>Se combinan cuatro medidas estándar. El grado cuenta los vínculos directos. La intermediación, la proporción de caminos más cortos que pasan por
+    un nodo, capta la intermediación entre grupos (Freeman, 1977); el algoritmo de Brandes la calcula en O(nm) para grafos no ponderados (Brandes,
+    2001), aún demasiado lento para miles de nodos, por lo que EIBO la estima a partir de una muestra de pivotes por encima de 1,000 nodos (Brandes y
+    Pich, 2007). La centralidad de vector propio premia los vínculos con personas bien conectadas (Bonacich, 1972); PageRank agrega amortiguamiento
+    (Page et al., 1999). Cada una se normaliza y las cuatro se promedian. Un empleado "nexo" tiene intermediación de al menos 0.70 o centralidad
+    combinada por encima del percentil 85.</p>
+  <h2>4.3 Comunidades y fragilidad</h2>
+  <p>Las comunidades se encuentran maximizando la modularidad de forma voraz por debajo de 1,000 nodos (Clauset, Newman y Moore, 2004) y por propagación
+    de etiquetas por encima, que corre en tiempo casi lineal (Raghavan, Albert y Kumara, 2007). La fragilidad de un equipo es el coeficiente de Gini de
+    la centralidad dentro del equipo: valores altos significan que el equipo depende de pocas personas.</p>
+  <h2>4.4 Riesgo de rotación</h2>
+  <p>La salida voluntaria es rara, así que los clasificadores entrenados con ella enfrentan un fuerte desbalance de clases. El modo entrenado de la
+    biblioteca usa XGBoost (Chen y Guestrin, 2016) con sobremuestreo SMOTE (Chawla et al., 2002), escalamiento de Platt para que una puntuación de 0.7
+    signifique aproximadamente una tasa observada del 70 % (Platt, 1999) y valores SHAP para atribuir cada predicción a sus causas (Lundberg y Lee,
+    2017). Solo se activa con al menos 20 registros etiquetados; si no, una heurística pondera la posición salarial (0.25), la tendencia del KPI (0.25),
+    el impacto (0.20), la antigüedad (0.15) y el aislamiento (0.15). Las bandas son Bajo (&lt;0.31), Moderado (&lt;0.61), Alto (&lt;0.81) y Crítico.</p>
+  <div class="box gold">
+    <h4>Por qué importa la calibración aquí</h4>
+    <p>Un gerente lee una puntuación de riesgo como una probabilidad. Una puntuación de 0.8 sin calibrar que corresponde a una tasa observada del 30 %
+      provoca justo la reacción excesiva que las reglas de lenguaje de la plataforma intentan evitar. La calibración es, por tanto, un requisito del
+      modelo entrenado y no un refinamiento; la heurística que se usa hoy no está calibrada, y el §10 trata sus resultados en consecuencia.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>4 · Marco teórico I</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s5">
+  <div class="eyebrow">05 · Marco teórico II</div>
+  <h1>Optimización, pronóstico, monitoreo <em>y equidad</em></h1>
+  <h2>5.1 La retención como una mochila con restricciones</h2>
+  <p>Elegir a quién conservar dentro de un presupuesto es un problema de la mochila 0-1 (Kellerer, Pferschy y Pisinger, 2004): <i>x<sub>i</sub></i>
+    binaria, valor <i>v<sub>i</sub></i>, costo <i>c<sub>i</sub></i>; maximizar Σ<i>v<sub>i</sub>x<sub>i</sub></i> sujeto a Σ<i>c<sub>i</sub>x<sub>i</sub></i> ≤ <i>B</i>.
+    Los requisitos estructurales se vuelven restricciones de cobertura: por equipo, Σ<sub>líderes</sub> <i>x<sub>i</sub></i> ≥ 1; por habilidad crítica,
+    Σ<sub>titulares</sub> <i>x<sub>i</sub></i> ≥ 1; las correcciones fijan variables en 1 o 0. EIBO lo modela con PuLP (Mitchell, O'Sullivan y Dunning,
+    2011) y lo resuelve con el solucionador de ramificación y corte CBC (Forrest y Lougee-Heimer, 2005). Ordenar por valor por peso ignora las
+    restricciones de cobertura; un programa entero las satisface todas de forma óptima o demuestra que no hay forma de satisfacerlas.</p>
+  <h2>5.2 La escala del objetivo</h2>
+  <p>Un objetivo de suma es sensible a la dispersión de <i>v</i>. Cuando los valores se agrupan en una banda estrecha, agregar a una persona casi
+    siempre suma más que sustituir a una persona por otra mejor, así que el óptimo maximiza la plantilla. Hay dos remedios estándar: una transformación
+    ordinal que reparte los valores de manera uniforme (rangos percentiles) y un costo fijo por elemento seleccionado, que vuelve poco atractivas las
+    selecciones de bajo valor. El §12 aplica y mide ambos.</p>
+  <h2>5.3 Pronóstico bajo incertidumbre</h2>
+  <p>Prophet ajusta tendencia y estacionalidad como una regresión aditiva con intervalos de incertidumbre (Taylor y Letham, 2018). La simulación Monte
+    Carlo estima la distribución de un resultado muestreando muchas veces sus entradas aleatorias (Metropolis y Ulam, 1949); aplicada a la nómina, da
+    bandas y la probabilidad de exceder el presupuesto. Su resultado solo tiene sentido si la cantidad simulada y el umbral comparten unidades y horizonte.</p>
+  <h2>5.4 Detección de anomalías y de deriva</h2>
+  <p>Isolation Forest puntúa los puntos según cuán pocas divisiones aleatorias los aíslan (Liu, Ting y Zhou, 2008). CUSUM acumula las desviaciones
+    respecto a una media bajo control y emite una señal cuando la suma supera un umbral (Page, 1954). Su tasa de falsas alarmas solo está controlada si
+    el proceso bajo control es estable; en una serie no estacionaria, como una caminata aleatoria, la desviación respecto a cualquier línea base fija
+    crece sin límite y CUSUM termina por señalar todas las series (Montgomery, 2009). El §13 muestra que esto ocurre.</p>
+  <h2>5.5 Pruebas de equidad</h2>
+  <p>La regla de cuatro quintos compara tasas de selección entre grupos; una razón inferior a 0.8 indica impacto adverso. Como los grupos pequeños
+    vuelven ruidosa esa razón, se aplica junto con una prueba de independencia chi cuadrada. La equidad contrafactual pregunta si una decisión
+    cambiaría si un atributo protegido fuera distinto, manteniendo fijo todo lo que no depende de él (Kusner et al., 2017). Una prueba que solo cambia
+    el atributo en la entrada de un modelo que nunca lo lee se satisface trivialmente y no dice nada sobre las variables sustitutas (Barocas, Hardt y
+    Narayanan, 2023).</p>
+  <div class="box">
+    <h4>La correlación de rangos como prueba de la PI2</h4>
+    <p>Si el impacto solo repite el salario, la correlación de Spearman entre ambos se acerca a 1 (Spearman, 1904). Una correlación baja no demuestra
+      que la puntuación mida la contribución, pero una correlación cercana a 1 demuestra que no la mide. El §9 la usa como condición necesaria, no suficiente.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>5 · Marco teórico II</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s6">
+  <div class="eyebrow">06 · Metodología</div>
+  <h1>Ciencia del diseño en dos fases, <em>con un protocolo para la segunda</em></h1>
+  <h2>6.1 Enfoque</h2>
+  <p>El proyecto sigue la investigación en ciencia del diseño (Hevner et al., 2004): se construye un artefacto para atender un problema, se evalúa frente
+    a él y se revisa. Se desarrolló en dos fases. En la primera, veinte sprints de funcionalidad entre mayo y noviembre de 2026 construyeron las
+    capacidades una por una. En la segunda, entre el 16 de noviembre y el 22 de diciembre de 2026, se auditó el artefacto completo, se corrigieron los
+    defectos y se midieron los cambios.</p>
+  <h2>6.2 Protocolo de medición</h2>
+  <table>
+    <tr><th>Regla</th><th>Por qué</th></tr>
+    <tr><td>Cada extracción aleatoria tiene semilla; las salidas son deterministas</td><td>Una refactorización puede verificarse comparando la salida JSON completa de cada escenario y tamaño antes y después</td></tr>
+    <tr><td>El desempeño se mide en la organización de 5,000 personas</td><td>Los ciclos cuadráticos son invisibles con 50 empleados</td></tr>
+    <tr><td>Cada página se renderiza e inspecciona, en tema claro y oscuro</td><td>Las comprobaciones de tipos, las compilaciones y las pruebas de API no ven lo que ve un usuario</td></tr>
+    <tr><td>Cada métrica principal se revisa contra sus límites físicos</td><td>Una tasa mayor a 100 % o un número de alertas igual a la plantilla es un defecto, no un resultado</td></tr>
+    <tr><td>Los cambios llevan una prueba de regresión y pasan CI en Python 3.11 y 3.12</td><td>Un defecto corregido debe seguir corregido</td></tr>
+    <tr><td>Las cifras de esta revisión salen de un solo script ejecutado sobre un solo commit</td><td>Las ediciones en inglés y en español usan exactamente los mismos números</td></tr>
+  </table>
+  <h2>6.3 Cronología</h2>
+  <table>
+    <tr><th>Periodo</th><th>Trabajo</th></tr>
+    <tr><td>may–nov 2026</td><td>Los sprints 1–9 construyen la analítica en Python y un prototipo en Streamlit; el sprint 10 migra a React + FastAPI; los sprints 11–20 agregan conocimiento, movilidad, equidad, sala de decisiones, resiliencia, L&amp;D, narrativas, índice de salud, API pública y monitoreo de pulso</td></tr>
+    <tr><td>16–20 nov</td><td>Auditoría: higiene del repositorio, validación de entradas, SSRF, perfilado de desempeño en la organización grande</td></tr>
+    <tr><td>20–25 nov</td><td>CI con cinco trabajos; fijación de dependencias; documentación y capturas; correcciones de restricciones, puntuación y objetivo; servidor MCP; fusión del pull request #17</td></tr>
+    <tr><td>22 dic</td><td>Mediciones para esta revisión</td></tr>
+  </table>
+  <h2>6.4 Tamaño del artefacto</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">24,962</div><div class="l">líneas de Python · 123 archivos</div></div>
+    <div class="stat"><div class="v">14,724</div><div class="l">líneas de TypeScript · 28 archivos</div></div>
+    <div class="stat"><div class="v">762</div><div class="l">pruebas · 71.4 % de cobertura</div></div>
+    <div class="stat"><div class="v">19 <small>/ 19</small></div><div class="l">routers de API / páginas</div></div>
+  </div>
+  <h2>6.5 Decisiones delegadas</h2>
+  <p>En la segunda fase, un agente de programación de IA propuso e implementó la mayoría de los cambios. Cuando un cambio alteraba lo que el producto
+    hace, y no cómo lo hace, el agente planteaba opciones y el dueño elegía: si corregir la puntuación de raíz y qué objetivo adoptar. Las decisiones del
+    agente se concentran, por tanto, en la ingeniería (desempeño, endurecimiento, CI) y las del dueño en el modelado. Esta división se registra porque
+    afecta cuánto juicio independiente contiene la evaluación (§19).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>6 · Metodología</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s7">
+  <div class="eyebrow">07 · Arquitectura</div>
+  <h1>Dos niveles de analítica y <em>una sola ruta de petición</em></h1>
+  <p class="lead">El hecho arquitectónico de mayor consecuencia en EIBO no es un componente sino una división: los métodos que el proyecto describe viven
+    en una biblioteca con pruebas, y durante la mayor parte de su historia la aplicación en ejecución no los llamaba.</p>
+  <div class="flow">
+    <div class="st"><b>SPA en React</b>19 páginas con carga diferida; store Zustand</div><div class="ar">→</div>
+    <div class="st"><b>FastAPI</b>19 routers; validación Pydantic</div><div class="ar">→</div>
+    <div class="st g"><b>Servicios</b>14 módulos; uno por capacidad</div><div class="ar">→</div>
+    <div class="st gr"><b>Puntuación</b>modelo de impacto compartido</div><div class="ar">→</div>
+    <div class="st"><b>Biblioteca</b>modelos, optimización, pronóstico</div>
+  </div>
+  <p class="cap">Figura 7.1. La ruta de una petición. Los sistemas externos llegan a los mismos servicios por la API pública v1; los clientes de
+    modelos de lenguaje, por el servidor MCP (§15), que llama a los servicios dentro del mismo proceso.</p>
+  <h2>7.1 Componentes</h2>
+  <table>
+    <tr><th>Componente</th><th>Función</th></tr>
+    <tr><td>Frontend (<span class="mono">frontend/</span>)</td><td>React 18 y TypeScript; gráficas en SVG escritas a mano; tokens de diseño con temas claro y oscuro; un bundle por página</td></tr>
+    <tr><td>API (<span class="mono">backend/routers</span>)</td><td>Routers delgados: validan, llaman a un servicio y traducen errores a 400/404/422</td></tr>
+    <tr><td>Servicios (<span class="mono">backend/services</span>)</td><td>Funciones puras que van de una organización en caché a diccionarios listos para JSON</td></tr>
+    <tr><td>Biblioteca (<span class="mono">models/</span>, <span class="mono">optimization_engine/</span>, <span class="mono">forecasting/</span>)</td><td>Puntuador de impacto, predictor de rotación, análisis de red, ILP con restricciones y barridos de Pareto y sensibilidad, Prophet y Monte Carlo</td></tr>
+    <tr><td>Módulos empresariales</td><td>RBAC de seis niveles, bitácora de auditoría de solo anexado, notificaciones, motor de flujos, conectores HRIS</td></tr>
+    <tr><td>API pública y SDK</td><td>Llaves bearer guardadas como hash SHA-256, límites por cubeta de tokens, enmascaramiento de salario por alcance; clientes en Python y JS; cuatro componentes web</td></tr>
+    <tr><td>Servidor MCP (<span class="mono">mcp_server/</span>)</td><td>13 herramientas de solo lectura para clientes de modelos de lenguaje (§15)</td></tr>
+  </table>
+  <h2>7.2 Los dos niveles</h2>
+  <p>Cada sprint agregaba un servicio que necesitaba puntuaciones de inmediato. En lugar de llamar a la biblioteca, cada servicio calculaba una
+    heurística rápida, y la heurística se copiaba: al momento de la auditoría había ocho copias, en seis servicios, el tablero y la API pública. El
+    modelo de impacto, el de rotación y el ILP con restricciones de la biblioteca tenían pruebas pero la aplicación no los usaba, y dos controles de la
+    simulación enviaban marcas que ningún código leía. Las pruebas pasaban porque la biblioteca se probaba directamente y los servicios solo con pruebas de humo.</p>
+  <div class="box gold">
+    <h4>Estado después de la auditoría</h4>
+    <p>La puntuación de impacto ahora pasa por un solo módulo (<span class="mono">backend/services/scoring.py</span>) que llama al modelo de la
+      biblioteca una vez por organización y lo guarda en caché, así que todas las páginas, la API y el servidor MCP reportan la misma puntuación para
+      la misma persona. El optimizador web aplica las restricciones de cobertura. El riesgo de rotación sigue siendo la heurística, que se dejó sin
+      cambios a propósito (§10).</p>
+  </div>
+  <h2>7.3 Despliegue</h2>
+  <p>Docker Compose levanta PostgreSQL, el backend y un contenedor nginx que sirve el frontend y redirige <span class="mono">/api</span>; las
+    comprobaciones de salud ordenan el arranque. La CI construye ambas imágenes en cada push a la rama principal.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>7 · Arquitectura</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s8">
+  <div class="eyebrow">08 · Datos</div>
+  <h1>Organizaciones sintéticas, <em>deterministas por diseño</em></h1>
+  <p class="lead">Todos los resultados de esta revisión provienen de organizaciones generadas. Es una limitación para la validez externa (§19) y una
+    ventaja para la ingeniería: un generador puede sembrar las estructuras que la analítica debe encontrar.</p>
+  <h2>8.1 El generador</h2>
+  <p>El generador de demostración produce una organización completa: empleados con puesto, nivel, equipo, salario y fecha de ingreso; historial
+    trimestral de KPI; un catálogo de habilidades con criticidad y escasez de mercado; una matriz empleado-habilidad; y una red de colaboración ponderada.
+    Algunos empleados se designan como intermediarios de la red para que la analítica estructural tenga algo que encontrar.</p>
+  <table>
+    <tr><th>Escenario</th><th>Historia</th><th class="n">Pequeña</th><th class="n">Mediana</th><th class="n">Grande</th></tr>
+    <tr><td>A</td><td>Empresa en crecimiento</td><td class="n">50</td><td class="n">500</td><td class="n">5,000</td></tr>
+    <tr><td>B</td><td>Reestructuración</td><td class="n">50</td><td class="n">500</td><td class="n">5,000</td></tr>
+    <tr><td>C</td><td>Integración por fusión</td><td class="n">51</td><td class="n">500</td><td class="n">5,000</td></tr>
+  </table>
+  <p class="cap">Tabla 8.1. Empleados por organización. La organización pequeña del escenario A tiene 7 equipos, 28 habilidades (12 críticas), 518
+    registros de desempeño y 298 aristas de colaboración; la grande tiene 500 equipos y 25,837 aristas.</p>
+  <h2>8.2 Determinismo</h2>
+  <p>El generador y todos los servicios usan generadores con semilla, así que un escenario y un tamaño producen siempre la misma salida byte por byte.
+    Esta propiedad sostuvo la auditoría: cada refactorización de desempeño del §17 se aceptó solo después de que la salida completa de cada escenario y
+    tamaño coincidiera antes y después, y el cambio de puntuación del §9 se aceptó solo después de que 48 comparaciones mostraran que el riesgo de
+    rotación, el KPI y la habilidad principal no cambiaron.</p>
+  <h2>8.3 Dónde vive el estado</h2>
+  <table>
+    <tr><th>Estado</th><th>Almacén</th><th>Durabilidad</th></tr>
+    <tr><td>Organizaciones generadas</td><td>Caché en el proceso, máximo 9</td><td>Se regeneran de forma determinista al reiniciar</td></tr>
+    <tr><td>Puntuaciones de impacto</td><td>Caché por organización en el módulo de puntuación</td><td>Se recalculan al reiniciar</td></tr>
+    <tr><td>Llaves de API, webhooks</td><td>En el proceso</td><td>Se pierden al reiniciar (diseño de demostración)</td></tr>
+    <tr><td>Sesiones de la sala de decisiones</td><td>Archivo JSON</td><td>Persistentes</td></tr>
+    <tr><td>Eventos de auditoría</td><td>Líneas JSON más un búfer circular de 5,000 eventos</td><td>Persistentes, solo anexado</td></tr>
+  </table>
+  <h2>8.4 El flujo para datos reales</h2>
+  <p>Existe un flujo de ingesta bronce–plata–oro (crudo, limpio, agregado) con validadores y un esquema de PostgreSQL, pero ninguna página lo lee: la
+    mayoría de los endpoints responde a una petición de datos reales con "501 Not Implemented". La distancia entre la demostración y un despliegue no es
+    solo cuestión de cargar datos; incluye conectar el flujo con los servicios, lo que la revisión cuenta como deuda de ingeniería (§19).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>8 · Datos</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s9">
+  <div class="eyebrow">09 · Puntuación de impacto</div>
+  <h1>De ocho copias de un sustituto del salario <em>a un solo modelo</em></h1>
+  <p class="lead">Antes de la auditoría, todas las superficies calculaban el impacto como <span class="mono">70 · percentil salarial + 15 · nexo + ruido</span>.
+    Una puntuación pensada para revelar el valor que el salario no muestra era, en la práctica, el salario.</p>
+  <h2>9.1 El cambio</h2>
+  <p>Un módulo compartido construye ahora el grafo de colaboración de cada organización, calcula la centralidad, ejecuta una vez el modelo de cuatro
+    componentes de la biblioteca y guarda el resultado en caché; los ocho puntos de llamada lo usan. La extracción aleatoria que consumía la fórmula
+    anterior se sigue haciendo, de modo que los valores de rotación calculados después no cambian. Una prueba verifica que el tablero, los servicios y
+    la API pública reportan puntuaciones idénticas para cada empleado.</p>
+  <table>
+    <tr><th>Organización</th><th class="n">n</th><th class="n">ρ con el salario, antes</th><th class="n">ρ con el salario, después</th><th class="n">Rango después</th><th class="n">Media de líderes</th></tr>
+    <tr><td>A · pequeña</td><td class="n">50</td><td class="n">0.990</td><td class="n">0.699</td><td class="n">28.6–69.4</td><td class="n">58.0</td></tr>
+    <tr><td>A · mediana</td><td class="n">500</td><td class="n">0.983</td><td class="n">0.701</td><td class="n">27.5–72.1</td><td class="n">55.9</td></tr>
+    <tr><td>B · pequeña</td><td class="n">50</td><td class="n">0.989</td><td class="n">0.608</td><td class="n">34.2–75.8</td><td class="n">62.3</td></tr>
+    <tr><td>B · mediana</td><td class="n">500</td><td class="n">0.989</td><td class="n">0.737</td><td class="n">28.5–72.6</td><td class="n">56.0</td></tr>
+    <tr><td>C · pequeña</td><td class="n">51</td><td class="n">0.990</td><td class="n">0.771</td><td class="n">29.3–69.5</td><td class="n">59.3</td></tr>
+    <tr><td>C · mediana</td><td class="n">500</td><td class="n">0.985</td><td class="n">0.654</td><td class="n">27.4–71.2</td><td class="n">55.0</td></tr>
+  </table>
+  <p class="cap">Tabla 9.1. Correlación de Spearman entre impacto y salario. "Antes" recalcula la fórmula anterior sin su término de ruido.</p>
+  <h2>9.2 Lo que dice la correlación</h2>
+  <p>La caída de alrededor de 0.99 a 0.61–0.77 cumple la condición necesaria del §5: el impacto ya no repite el salario. La correlación restante tiene
+    un origen identificable: el generador da a las personas de mayor nivel mejores historiales de KPI, posiciones más centrales y habilidades más escasas,
+    y el componente de costo es solo el 10 % de la puntuación. No se sabe si ese patrón se cumple en una organización real, así que el 0.7 residual no
+    es todavía ni una virtud ni un defecto.</p>
+  <h2>9.3 Una escala comprimida y sus consecuencias</h2>
+  <p>Las nuevas puntuaciones se agrupan: en las seis organizaciones, la banda entre los percentiles 10 y 90 abarca solo unos 18–20 puntos alrededor de
+    una media de 46–50. Tres consumidores suponían una dispersión de 0 a 100 y fallaron en silencio. Las bandas de color con cortes fijos (≥75 verde) no
+    coloreaban a casi nadie; un histograma con rangos fijos ponía a casi todos en una barra; y un escenario de resiliencia que seleccionaba a quienes
+    tenían impacto ≥65 elegía a tres personas en lugar de ocho. Los tres trabajan ahora sobre la distribución de la propia organización: bandas por
+    percentil, rangos por quintil y la banda del 10 % superior de impacto.</p>
+  <h2>9.4 La biblioteca tuvo que volverse lo bastante rápida para usarse</h2>
+  <p>Llamar a la biblioteca de verdad expuso dos costos que las pruebas con grafos pequeños nunca encontraron. La intermediación exacta en el grafo de
+    5,000 nodos tardaba 264 s; ahora se estima con 200 pivotes con semilla por encima de 1,000 nodos y tarda 9 s (en el grafo de 500 nodos, 100 pivotes
+    mantienen una correlación de Spearman de 0.91 con los valores exactos). Un ciclo de características de habilidades volvía a contar a todos los
+    empleados en cada iteración y tardaba 11.5 s; vectorizado, tarda 0.16 s con salida idéntica bit a bit.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>9 · Puntuación de impacto</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s10">
+  <div class="eyebrow">10 · Rotación y red</div>
+  <h1>Qué está en la aplicación <em>y qué sigue en la biblioteca</em></h1>
+  <p class="lead">El cambio de puntuación llevó un modelo a la aplicación. Otros dos siguen en la biblioteca, y la revisión lo dice con claridad
+    porque la interfaz no los distingue.</p>
+  <h2>10.1 El riesgo de rotación en la aplicación</h2>
+  <p>Todas las páginas que muestran riesgo de retención usan <span class="mono">riesgo = clip(0.6 · (1 − percentil salarial) + U(0, 0.4) − 0.15 · nexo, 0.01, 0.99)</span>.
+    Codifica una causa documentada de rotación, un salario por debajo de los pares, más ruido y un descuento para los intermediarios de la red. La página
+    Predictive muestra un texto de "causa principal" por persona, pero ese texto se asigna, no se calcula a partir de atribuciones. El modelo entrenado
+    del §4.4 (XGBoost, SMOTE, escalamiento de Platt, SHAP) existe y tiene pruebas, pero necesita salidas etiquetadas que una organización sintética no tiene.</p>
+  <div class="box red">
+    <h4>Cómo leer hoy los resultados de rotación</h4>
+    <p>Las bandas de riesgo y las causas que muestra la aplicación son ilustrativas. No deben leerse como probabilidades calibradas, y las reglas de
+      lenguaje de la plataforma (un riesgo es una oportunidad de retención, nunca un veredicto) importan más mientras la puntuación sea una heurística.
+      El cambio al modelo entrenado se dejó fuera del trabajo de puntuación a propósito, para mover una sola cosa a la vez.</p>
+  </div>
+  <h2>10.2 La red en la aplicación</h2>
+  <p>La puntuación de impacto usa ahora centralidad real calculada sobre el grafo de colaboración (§9). Sin embargo, la marca de "nexo" que muestran
+    las páginas sigue siendo la designación del generador y no la regla de detección de la biblioteca (intermediación ≥0.70 o centralidad combinada por
+    encima del percentil 85). En datos sintéticos ambas coinciden por construcción; en datos reales solo existiría la regla de detección, así que los
+    servicios tendrán que cambiar a ella.</p>
+  <h2>10.3 Estado de los modelos de la biblioteca</h2>
+  <table>
+    <tr><th>Modelo</th><th>Biblioteca</th><th>Aplicación</th></tr>
+    <tr><td>Puntuación de impacto</td><td>Cuatro componentes; Random Forest opcional</td><td><span class="badge b-acc">en uso</span> por el módulo compartido</td></tr>
+    <tr><td>Riesgo de rotación</td><td>Heurística; XGBoost + SMOTE + Platt + SHAP con etiquetas</td><td><span class="badge b-pro">heurística</span> basada en salario</td></tr>
+    <tr><td>Centralidad</td><td>Grado, intermediación, vector propio, PageRank</td><td><span class="badge b-acc">en uso</span> dentro del impacto</td></tr>
+    <tr><td>Detección de nexos</td><td>Regla de umbral sobre la centralidad</td><td><span class="badge b-pro">marca del generador</span></td></tr>
+    <tr><td>Comunidades, fragilidad</td><td>Modularidad voraz / propagación de etiquetas; Gini</td><td><span class="badge b-sup">solo biblioteca</span></td></tr>
+    <tr><td>ILP con restricciones</td><td>Presupuesto, líderes, habilidades, profundidad de sucesión, tamaño de equipo</td><td><span class="badge b-acc">en uso</span> presupuesto, líderes, habilidades (§11)</td></tr>
+    <tr><td>Pareto y sensibilidad</td><td>15 fracciones de presupuesto; ±5/10/20 %</td><td><span class="badge b-sup">solo biblioteca</span></td></tr>
+  </table>
+  <p class="cap">Tabla 10.1. Modelos por nivel. "Solo biblioteca" significa implementado y con pruebas unitarias, pero inaccesible desde la aplicación.</p>
+  <h2>10.4 Explicabilidad</h2>
+  <p>El proyecto exige que cada puntuación sea explicable. En el modo de impacto con random forest de la biblioteca, las atribuciones son valores de
+    características ponderados por importancia, una aproximación a SHAP y no SHAP; los valores SHAP verdaderos solo existen en el modo entrenado de
+    rotación. En la aplicación, la explicación se apoya en las propias fórmulas, que son cortas y están documentadas en el recurso de metodología que
+    expone el servidor MCP (§15).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>10 · Rotación y red</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s11">
+  <div class="eyebrow">11 · Optimización I</div>
+  <h1>Restricciones que la interfaz <em>prometía</em></h1>
+  <p class="lead">La página de simulación ofrecía dos casillas, "Leadership coverage" y "Critical skills coverage". La API aceptaba ambas marcas y
+    ningún código las leía.</p>
+  <h2>11.1 Formulación tal como está construida</h2>
+  <p>Para los candidatos que quedan tras las exclusiones, el optimizador web resuelve el programa del §5.1 con tres grupos de restricciones de cobertura,
+    cada uno opcional: un líder (lead, director o ejecutivo) por equipo que tenga uno disponible; un titular por habilidad crítica que tenga uno
+    disponible; y las correcciones humanas. Los grupos sin candidatos se descartan en lugar de volver el problema infactible: no se puede exigir que un
+    equipo sin líder conserve uno. CBC corre con un límite de 8 s; sin PuLP, una alternativa voraz cubre primero cada grupo con su miembro más barato y
+    después llena el presupuesto.</p>
+  <h2>11.2 Qué cambia al aplicarlas</h2>
+  <table>
+    <tr><th>Organización</th><th class="n">Presup.</th><th class="n">Equipos con líder<br>sin → con</th><th class="n">Habilidades críticas<br>sin → con</th><th class="n">Personas<br>que cambian</th><th class="n">Impacto bruto<br>sin → con</th></tr>
+    <tr><td>A · pequeña</td><td class="n">50 %</td><td class="n">1/3 → 3/3</td><td class="n">6/7 → 7/7</td><td class="n">7</td><td class="n">1,078 → 1,024</td></tr>
+    <tr><td>A · pequeña</td><td class="n">80 %</td><td class="n">2/3 → 3/3</td><td class="n">7/7 → 7/7</td><td class="n">3</td><td class="n">1,659 → 1,615</td></tr>
+    <tr><td>B · pequeña</td><td class="n">50 %</td><td class="n">3/4 → 4/4</td><td class="n">4/4 → 4/4</td><td class="n">5</td><td class="n">1,323 → 1,281</td></tr>
+    <tr><td>A · mediana</td><td class="n">50 %</td><td class="n">27/42 → 42/42</td><td class="n">7/7 → 7/7</td><td class="n">42</td><td class="n">10,883 → 10,380</td></tr>
+    <tr><td>A · mediana</td><td class="n">80 %</td><td class="n">39/42 → 42/42</td><td class="n">7/7 → 7/7</td><td class="n">9</td><td class="n">16,114 → 15,990</td></tr>
+  </table>
+  <p class="cap">Tabla 11.1. Cobertura sin y con las restricciones, con el objetivo de producción del §12 (costo por persona 10).</p>
+  <p>La cobertura es el precio del funcionamiento: en la organización mediana con la mitad del presupuesto, aplicar la de liderazgo conserva un líder en
+    15 equipos más a un costo del 4.6 % del impacto bruto. La de liderazgo restringe mucho más a menudo que la de habilidades, porque en los datos
+    generados los titulares de habilidades críticas son numerosos y los líderes, pocos y caros.</p>
+  <h2>11.3 Hacer visible el efecto</h2>
+  <p>Cuando el plan óptimo ya satisface una restricción, aplicarla no cambia nada, y una casilla que no cambia nada parece descompuesta. Por eso la
+    respuesta reporta la cobertura de ambos grupos se apliquen o no, y la página la muestra sobre los resultados ("3/3 teams keep a leader · enforced"),
+    nombrando cualquier habilidad crítica que el plan sacrifique.</p>
+  <h2>11.4 Infactibilidad con una razón</h2>
+  <p>Un presupuesto demasiado pequeño para las restricciones devolvía un fallo genérico. Ahora el servicio vuelve a resolver quitando cada restricción
+    activa por turno y nombra la que entra en conflicto ("The budget cannot cover leadership coverage. Increase the budget or relax leadership coverage."),
+    o informa que las personas protegidas por sí solas exceden el presupuesto. Diez pruebas unitarias cubren las casillas, la alternativa voraz y ambos diagnósticos.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>11 · Optimización I</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s12">
+  <div class="eyebrow">12 · Optimización II</div>
+  <h1>Un objetivo que dejó de <em>premiar el número de personas</em></h1>
+  <p class="lead">Con puntuaciones independientes del salario agrupadas entre 25 y 75, maximizar su suma significaba conservar a tantas personas como
+    permitiera el presupuesto y dejar ir a las de alto impacto que costaban más.</p>
+  <h2>12.1 El defecto</h2>
+  <p>Con el 80 % del gasto en la organización pequeña del escenario A, el objetivo de suma bruta conservaba a 36 personas pero solo a 5 de las 10 del
+    quintil superior de impacto; el percentil medio de los conservados, 50, era el de la propia organización. La heurística anterior tenía el defecto
+    contrario: con un impacto proporcional al salario, el valor por peso era plano. Ninguno de los dos objetivos expresaba lo que un líder quiere decir
+    con "conservar a quienes más importan".</p>
+  <h2>12.2 El nuevo objetivo</h2>
+  <p>El dueño eligió los dos remedios del §5.2: maximizar Σ(<i>pct<sub>i</sub></i> − λ)·<i>x<sub>i</sub></i>, donde <i>pct<sub>i</sub></i> es el percentil
+    de impacto en la organización y λ un costo fijo por persona conservada, en puntos de percentil (10 por defecto, ajustable de 0 a 50 en la página).
+    Quien queda por debajo de λ resta al objetivo y solo se conserva si una restricción o una corrección lo exigen, así que un plan puede dejar
+    presupuesto sin usar a propósito; la página lo indica. La respuesta sigue reportando la suma bruta de impacto, la cifra que lee el negocio.</p>
+  <table>
+    <tr><th>Organización</th><th class="n">Presup.</th><th class="n">Conservados<br>bruto → rango</th><th class="n">Quintil superior conservado<br>bruto → rango</th><th class="n">Percentil medio conservado<br>bruto → rango</th></tr>
+    <tr><td>A · pequeña</td><td class="n">65 %</td><td class="n">31 → 24</td><td class="n">3/10 → 9/10</td><td class="n">45.2 → 73.1</td></tr>
+    <tr><td>A · pequeña</td><td class="n">80 %</td><td class="n">36 → 29</td><td class="n">5/10 → 10/10</td><td class="n">50.2 → 71.4</td></tr>
+    <tr><td>A · pequeña</td><td class="n">95 %</td><td class="n">41 → 36</td><td class="n">7/10 → 10/10</td><td class="n">52.5 → 64.8</td></tr>
+    <tr><td>B · pequeña</td><td class="n">80 %</td><td class="n">42 → 37</td><td class="n">8/9 → 9/9</td><td class="n">49.9 → 63.8</td></tr>
+    <tr><td>C · pequeña</td><td class="n">80 %</td><td class="n">39 → 32</td><td class="n">8/11 → 11/11</td><td class="n">50.1 → 68.4</td></tr>
+    <tr><td>A · mediana</td><td class="n">80 %</td><td class="n">396 → 316</td><td class="n">66/100 → 97/100</td><td class="n">47.6 → 67.0</td></tr>
+  </table>
+  <p class="cap">Tabla 12.1. Objetivo de suma bruta frente al objetivo por rango con λ = 10, ambos con cobertura de liderazgo y de habilidades.</p>
+  <h2>12.3 El costo por persona</h2>
+  <div class="bar"><div class="lab">λ = 0 · 45 conservados</div><div class="track"><div class="fill" style="width:99.1%;background:var(--primary)">99.1 % del presupuesto usado</div></div></div>
+  <div class="bar"><div class="lab">λ = 10 · 45 conservados</div><div class="track"><div class="fill" style="width:99.1%;background:var(--primary)">99.1 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 20 · 40 conservados</div><div class="track"><div class="fill" style="width:90.3%;background:var(--primary-60)">90.3 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 30 · 35 conservados</div><div class="track"><div class="fill" style="width:81.6%;background:var(--gold)">81.6 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 40 · 30 conservados</div><div class="track"><div class="fill" style="width:72.0%;background:var(--orange)">72.0 %</div></div></div>
+  <p class="cap">Figura 12.1. Escenario B, organización pequeña, con el 95 % del gasto y sin restricciones: personas conservadas y presupuesto usado al subir λ.</p>
+  <p>El valor por defecto de 10 afina la selección sin dejar presupuesto ocioso en ningún caso medido; a partir de 20 los planes gastan menos a
+    propósito. Esa es una decisión de política, y por eso λ es un control visible y no una constante. Ocho pruebas fijan el comportamiento, incluido que
+    las correcciones prevalecen sobre λ.</p>
+  <div class="box">
+    <h4>Por qué percentiles y no puntuaciones estandarizadas</h4>
+    <p>Una puntuación z dispersaría los valores pero conservaría su forma, incluidas las colas largas que puede tener una puntuación compuesta, así
+      que un valor atípico podría dominar un plan. Los percentiles son uniformes por construcción e invariantes ante cualquier transformación monótona
+      de la puntuación, así que el objetivo depende solo del orden que produce el modelo, la parte de la puntuación con más probabilidad de sobrevivir
+      a una recalibración con datos reales.</p>
+  </div>
+  <h2>12.4 Una condición de carrera que la API no podía mostrar</h2>
+  <p>Probar el nuevo control en un navegador expuso un defecto anterior: mover el control de presupuesto programaba una ejecución diferida que capturaba
+    la configuración de ese momento y podía sobrescribir un resultado más reciente. La API devolvía el plan correcto; la página mostraba el viejo. La
+    corrección lee la configuración vigente al ejecutarse, cancela las ejecuciones pendientes y descarta las respuestas que llegan fuera de orden.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>12 · Optimización II</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s13">
+  <div class="eyebrow">13 · Pronóstico y monitoreo</div>
+  <h1>Dos resultados <em>que no pueden ser ciertos</em></h1>
+  <p class="lead">Los dos defectos de este capítulo siguen abiertos. Se reportan completos porque una revisión que mostrara solo lo corregido
+    exageraría lo que es la plataforma.</p>
+  <h2>13.1 Pronóstico del presupuesto</h2>
+  <p>El pronosticador ajusta Prophet cuando está instalado y, si no, recurre a una extrapolación lineal, de modo que la página siempre se muestra; el
+    entorno de medición usó la alternativa. Ese diseño es correcto. El resultado de la prueba de estrés Monte Carlo que está a su lado no lo es.</p>
+  <h2>13.2 Monte Carlo: unidades incompatibles</h2>
+  <table>
+    <tr><th>Cantidad (escenario A, pequeña)</th><th class="n">Valor</th></tr>
+    <tr><td>Presupuesto anual</td><td class="n">4,460,000</td></tr>
+    <tr><td>Línea de presupuesto mensual usada como umbral</td><td class="n">371,667</td></tr>
+    <tr><td>Mediana simulada del primer mes</td><td class="n">5,810,830</td></tr>
+    <tr><td>Probabilidad de sobregiro en algún mes</td><td class="n">1.00</td></tr>
+  </table>
+  <p>Las trayectorias simuladas están en escala anual y el umbral en escala mensual, así que cada mes de cada corrida "excede" el presupuesto y la página
+    reporta una probabilidad de sobregiro del 100 % en todos los escenarios. El defecto sobrevivió veinte sprints porque la cifra parece verosímil a quien
+    no revisa unidades, y ninguna prueba verificaba que el umbral y la trayectoria compartieran escala. El servidor MCP no expone esta herramienta hasta
+    que se corrija.</p>
+  <h2>13.3 Monitoreo de pulso: CUSUM se dispara para todos</h2>
+  <table>
+    <tr><th>Organización</th><th class="n">Monitoreados</th><th class="n">Anomalías de Isolation Forest</th><th class="n">Alertas CUSUM</th></tr>
+    <tr><td>A · pequeña</td><td class="n">50</td><td class="n">7</td><td class="n">50</td></tr>
+    <tr><td>B · pequeña</td><td class="n">50</td><td class="n">4</td><td class="n">50</td></tr>
+    <tr><td>A · mediana</td><td class="n">500</td><td class="n">23</td><td class="n">500</td></tr>
+  </table>
+  <p>La página monitorea seis señales de metadatos por empleado durante 90 días y marca anomalías con Isolation Forest (contaminación del 10 %) y
+    deriva con CUSUM contra una línea base de 70 días. Isolation Forest se comporta como se especificó. CUSUM señala a todos los empleados porque las
+    señales sintéticas se generan como una caminata aleatoria acumulada: como predice el §5.4, una serie no estacionaria se aleja de cualquier línea base
+    fija y la tasa de falsas alarmas del detector deja de estar controlada. Una alerta que se dispara para todos no aporta información.</p>
+  <div class="box">
+    <h4>Dónde está la falla</h4>
+    <p>El detector está bien implementado; los datos violan su supuesto. La reparación corresponde al generador (ruido con reversión a la media
+      alrededor del nivel de cada persona, con deriva inyectada solo donde se pretende), seguida de una recalibración de los umbrales. Los metadatos
+      reales necesitarían la misma revisión: una prueba de estacionariedad antes de aplicar CUSUM a cualquier señal.</p>
+  </div>
+  <h2>13.4 Lo que el capítulo muestra sobre el método</h2>
+  <p>Ambos números estuvieron a la vista durante meses. Cada uno se encontró gracias a la regla del protocolo que exige que las métricas principales
+    respeten sus límites: una probabilidad de sobregiro de exactamente 1 en todos los escenarios y un número de alertas igual a la plantilla no son
+    resultados, sino síntomas.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Pronóstico y monitoreo</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s14">
+  <div class="eyebrow">14 · Equidad, salarios, resiliencia, salud, aprendizaje</div>
+  <h1>Cinco capacidades, <em>una lección en cada una</em></h1>
+  <h2>14.1 Auditoría de equidad</h2>
+  <p>En la organización pequeña del escenario A, la auditoría prueba tres dimensiones protegidas sintéticas (género, rango de edad y un sustituto de
+    etnia) contra dos resultados del modelo y contra las selecciones simuladas. Reporta cuatro alertas de cuatro quintos sobre los resultados del modelo y
+    tres sobre las selecciones simuladas, así que la verificación global falla, y ese es justamente el propósito: una alerta obliga a investigar antes de
+    que avance un escenario. Su prueba contrafactual, en cambio, siempre pasa, porque ninguna de las dos puntuaciones lee un atributo protegido; cambiar
+    uno no puede alterar nada. Como señala el §5.5, esa prueba no puede detectar sesgo por variables sustitutas, por ejemplo a través del salario, que es
+    el riesgo más realista. Las pruebas de cuatro quintos y chi cuadrada sobre los resultados son la parte informativa.</p>
+  <h2>14.2 Equidad salarial</h2>
+  <p>Comparar medianas brutas entre grupos mezcla las brechas sin explicar con las diferencias de nivel. El servicio hace una regresión del salario sobre
+    el nivel y compara los grupos en los residuos; en el área de Ventas, por ejemplo, una brecha bruta del 27.9 % pasa a 14.4 % ajustada, con p = 0.47,
+    no significativa con ese tamaño de muestra. La página reporta ambas, que es la forma defendible del análisis.</p>
+  <h2>14.3 Pruebas de estrés de resiliencia</h2>
+  <p>Una disrupción retira a un conjunto de personas; luego la presión se propaga (+0.28 a los colegas de un intermediario que se va, +0.22 a quienes
+    dependen de un líder que se va) y cualquiera cuyo riesgo más presión supere 0.75 se va en la siguiente ronda, hasta tres rondas. La organización
+    pequeña obtiene 71.7 (grado B). El perfilado en la organización grande encontró que la simulación actualizaba la tabla completa una vez por cada
+    persona que salía; agregar por área bajó la página de 27 s a 1.3 s con salida idéntica.</p>
+  <h2>14.4 Índice de Salud Organizacional</h2>
+  <table>
+    <tr><th>Subíndice</th><th class="n">Peso</th><th class="n">A · pequeña</th></tr>
+    <tr><td>Salud financiera</td><td class="n">20 %</td><td class="n">91.6</td></tr>
+    <tr><td>Riesgo de talento</td><td class="n">20 %</td><td class="n">74.1</td></tr>
+    <tr><td>Resiliencia del conocimiento</td><td class="n">20 %</td><td class="n">67.8</td></tr>
+    <tr><td>Reserva de liderazgo</td><td class="n">15 %</td><td class="n">75.8</td></tr>
+    <tr><td>Equidad de compensación</td><td class="n">15 %</td><td class="n">85.9</td></tr>
+    <tr><td>Densidad de colaboración</td><td class="n">10 %</td><td class="n">59.1</td></tr>
+    <tr><td><b>Compuesto</b></td><td class="n"></td><td class="n"><b>76.9 · B</b></td></tr>
+  </table>
+  <p>El mismo patrón de filtrado por fila hacía que esta página tardara 12 s en la organización grande; precalcular una sola vez el tamaño de los grupos la bajó a 0.4 s.</p>
+  <h2>14.5 Aprendizaje y desarrollo</h2>
+  <p>Un programa entero asigna capacitación bajo un presupuesto de L&amp;D. Su indicador principal, "reducción de rotación", sumaba las reducciones de
+    unas 100 asignaciones y se mostraba como 1,049 %. Ahora es la reducción media por empleado capacitado, acotada al riesgo actual de cada persona
+    (20.6 % en el mismo caso), con una prueba que verifica que el valor está en [0, 1]. La etiqueta vecina de "ganancia media de impacto" describía un
+    total y se corrigió.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>14 · Equidad, salarios, resiliencia, salud, aprendizaje</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page tight" id="s15">
+  <div class="eyebrow">15 · Interfaces</div>
+  <h1>Diecinueve páginas para personas, <em>trece herramientas para modelos de lenguaje</em></h1>
+  <div class="cols">
+    <div class="fig"><img class="shot" src="../images/screenshots/dashboard.png" alt="Tablero ejecutivo"><p class="cap" style="margin-top:3px">Figura 15.1. Tablero ejecutivo, escenario A.</p></div>
+    <div class="fig"><img class="shot" src="../images/screenshots/simulation.png" alt="Simulador de optimización"><p class="cap" style="margin-top:3px">Figura 15.2. Simulador con franja de cobertura y costo por persona.</p></div>
+  </div>
+  <h2>15.1 La interfaz web</h2>
+  <p>Diecinueve páginas cubren analítica, plantilla, estrategia, compromiso y operaciones; cargar cada una como su propio bundle redujo la descarga
+    inicial de 607 kB a 243 kB. Renderizarlas reveló que tres (L&amp;D, índice de salud y narrativas) se escribieron para fondo oscuro: en el tema claro su
+    texto era casi invisible y dos de sus tokens no existían. Las variables CSS desconocidas fallan en silencio, así que nada lo reportó; un token de
+    tinta sensible al tema corrigió las tres.</p>
+  <div class="cols">
+    <div class="fig"><img class="shot" src="../images/screenshots/pulse.png" alt="Monitoreo de pulso"><p class="cap" style="margin-top:3px">Figura 15.3. Pulso: 50 alertas CUSUM para 50 personas.</p></div>
+    <div class="fig"><img class="shot" src="../images/screenshots/learning-development.png" alt="Optimizador de L&amp;D"><p class="cap" style="margin-top:3px">Figura 15.4. L&amp;D tras las correcciones.</p></div>
+  </div>
+  <h2>15.2 Narrativas desde un modelo local</h2>
+  <p>Un modelo local (Ollama) redacta las explicaciones; los nombres se vuelven puesto e identificador anónimo antes de cualquier prompt, y una
+    plantilla determinista responde si el modelo no está disponible.</p>
+  <h2>15.3 Un servidor MCP para gerentes y analistas</h2>
+  <table>
+    <tr><th>Propiedad</th><th>Diseño</th></tr>
+    <tr><td>Superficie</td><td>13 herramientas de solo lectura (panorama, empleados, perfil, retención, simulación y comparación, salud, conocimiento, sucesión, resiliencia, equidad, salarios, identidad), 2 recursos, 3 prompts guiados</td></tr>
+    <tr><td>Acceso</td><td>RBAC de la plataforma: alcance por área; salario exacto, en bandas u oculto; correcciones solo para gerentes</td></tr>
+    <tr><td>Privacidad</td><td>Nombres ocultos como "puesto #ID" por defecto, también dentro de otros resultados</td></tr>
+    <tr><td>Gobierno</td><td>Cada llamada queda en la bitácora de auditoría</td></tr>
+    <tr><td>Transportes</td><td>stdio por defecto; HTTP solo en localhost con token bearer obligatorio</td></tr>
+  </table>
+  <p>El modelo que recibe los resultados puede estar alojado fuera; por eso los nombres se ocultan por defecto. 29 pruebas lo cubren, incluida una ejecución por stdio.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>15 · Interfaces</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s16">
+  <div class="eyebrow">16 · Seguridad e ingeniería</div>
+  <h1>Endurecimiento, CI y <em>la cadena de suministro</em></h1>
+  <h2>16.1 Defectos de una demostración que llegaría a producción</h2>
+  <table>
+    <tr><th>Hallazgo</th><th>Cambio</th></tr>
+    <tr><td>Las URL de webhooks aceptaban cualquier esquema y host, incluidas direcciones de metadatos de la nube</td><td>Solo http(s); el host debe resolver a una dirección pública; no se siguen redirecciones</td></tr>
+    <tr><td>La búsqueda de llaves de API comparaba hashes en tiempo variable</td><td>Comparación en tiempo constante; se rechazan llaves vacías</td></tr>
+    <tr><td>Un escenario o tamaño inválido llegaba a los servicios y devolvía 500</td><td>Un tipo validado compartido; 422 en la entrada</td></tr>
+    <tr><td>Un <span class="mono">limit</span> negativo en la API pública devolvía casi todo</td><td>Acotado entre 1 y 500</td></tr>
+    <tr><td>Los sanitizadores convertían "nan" en el presupuesto máximo</td><td>Se rechazan valores no finitos</td></tr>
+    <tr><td><span class="mono">node_modules</span> (≈2,500 archivos) en el repositorio; sin <span class="mono">.dockerignore</span>, las imágenes copiaban <span class="mono">.env</span></td><td>Se dejó de versionar y se ignora; archivos de exclusión para ambas imágenes</td></tr>
+  </table>
+  <p><b>Abierto:</b> los endpoints de administración, de llaves de API y de webhooks no tienen autenticación. El modelo RBAC de seis niveles está
+    implementado y probado, y ya se aplica en el servidor MCP, pero no en la capa HTTP de la API web.</p>
+  <h2>16.2 Integración continua</h2>
+  <div class="flow">
+    <div class="st"><b>Lint</b>ruff, versión fija</div><div class="ar">·</div>
+    <div class="st"><b>Pruebas</b>Python 3.11 y 3.12; cobertura ≥ 55 %</div><div class="ar">·</div>
+    <div class="st"><b>Frontend</b>verificación de tipos y build</div><div class="ar">·</div>
+    <div class="st g"><b>Seguridad</b>bandit, pip-audit, npm audit</div><div class="ar">→</div>
+    <div class="st gr"><b>Docker</b>ambas imágenes, cuando lo demás pasa</div>
+  </div>
+  <h2>16.3 Tres lecciones de la cadena de suministro</h2>
+  <p><b>Límites superiores.</b> Los requisitos usaban rangos abiertos. PuLP 4.0 exige Python 3.12, eliminó el solucionador CBC incluido y cambió su API,
+    así que el mismo archivo instalaba PuLP 3 en Python 3.11 y PuLP 4 en 3.12, donde fallaba la recolección de pruebas. PuLP quedó limitado por debajo de
+    4; una matriz con varias versiones expuso lo que una sola ocultaba.</p>
+  <p><b>Actualizaciones automáticas que fallan por diseño.</b> Dependabot subía los mínimos a versiones que exigen Python 3.12 (numpy, networkx) y
+    proponía versiones mayores de npm que rompen la compilación. Ahora solo sube un mínimo cuando es necesario e ignora las versiones mayores que
+    requieren migrar código.</p>
+  <p><b>Cambios transitivos.</b> Instalar el SDK de MCP trajo una versión de Starlette con la que la versión instalada de FastAPI no podía correr; el
+    mínimo ahora es FastAPI 0.135, la primera que la acepta. Las tres lecciones son la misma: una dependencia sin límite es una apuesta a que ninguna
+    versión futura te romperá.</p>
+  <h2>16.4 El lenguaje como requisito</h2>
+  <p>El proyecto prohíbe "terminar", "despedir" y "recortar" en cualquier resultado: quien queda fuera de un plan está "no retenido en la simulación".
+    El servidor MCP incluye la regla como un recurso para que el modelo la lea, y una prueba verifica que la salida de la simulación no contiene ninguna
+    de las palabras prohibidas.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>16 · Seguridad e ingeniería</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s17">
+  <div class="eyebrow">17 · Evaluación</div>
+  <h1>Pruebas, desempeño <em>y lo que establecen</em></h1>
+  <h2>17.1 Las suites de pruebas</h2>
+  <table>
+    <tr><th>Suite</th><th class="n">Pruebas</th><th>Qué demuestra</th></tr>
+    <tr><td>Unitarias</td><td class="n">585</td><td>Cada módulo por separado: invariantes del generador, límites de las puntuaciones, factibilidad del ILP y cumplimiento de restricciones, comportamiento del objetivo, RBAC, alcance y ocultamiento en MCP</td></tr>
+    <tr><td>Seguridad</td><td class="n">121</td><td>Límites de permisos, patrones de inyección, validación de secretos, protección SSRF, límites de entrada, métrica de L&amp;D acotada</td></tr>
+    <tr><td>Integración</td><td class="n">36</td><td>Generar → puntuar → optimizar → pronosticar en cada escenario</td></tr>
+    <tr><td>Desempeño</td><td class="n">20</td><td>Presupuestos de tiempo en la organización pequeña (≤ 5 s por etapa, ≤ 10 s para el ILP)</td></tr>
+    <tr><td><b>Total</b></td><td class="n"><b>762</b></td><td>760 pasan, 2 se omiten; cobertura de líneas y ramas del 71.4 % (mínimo de CI: 55 %)</td></tr>
+  </table>
+  <h2>17.2 Desempeño en la organización de 5,000 personas</h2>
+  <table>
+    <tr><th>Operación</th><th class="n">Antes</th><th class="n">Después</th><th>Causa</th></tr>
+    <tr><td>Centralidad de intermediación</td><td class="n">264 s</td><td class="n">9 s</td><td>O(nm) exacto → 200 pivotes muestreados</td></tr>
+    <tr><td>Página de resiliencia</td><td class="n">27 s</td><td class="n">1.3 s</td><td>Filtro por fila dentro de un ciclo → una agrupación</td></tr>
+    <tr><td>Página del índice de salud</td><td class="n">12 s</td><td class="n">0.4 s</td><td>El mismo patrón en el subíndice de liderazgo</td></tr>
+    <tr><td>Características de habilidades</td><td class="n">11.5 s</td><td class="n">0.16 s</td><td>Conteo repetido en cada iteración → vectorizado</td></tr>
+    <tr><td>Página de narrativas, llamadas repetidas</td><td class="n">4 s</td><td class="n">0.01 s</td><td>Disponibilidad del modelo en caché 30 s</td></tr>
+    <tr><td>Página de movilidad</td><td class="n">error 500</td><td class="n">6.6 s</td><td><span class="mono">dict(groupby)</span> fallaba; sigue siendo la más lenta</td></tr>
+    <tr><td>Bundle web inicial</td><td class="n">607 kB</td><td class="n">243 kB</td><td>Un bundle por página</td></tr>
+  </table>
+  <p class="cap">Tabla 17.1. Cada salida "después" se comparó con la de "antes" en todos los escenarios y tamaños y resultó idéntica, salvo la página de
+    movilidad, que no tenía salida. La primera petición a la organización grande tarda 28 s (generación y puntuación) y luego 0.2 s; el ILP grande se resuelve en 0.7 s.</p>
+  <h2>17.3 Lo que establece la evidencia</h2>
+  <p>Establece que el optimizador aplica lo que dice y se comporta como se diseñó cuando cambian sus parámetros (§11–§12); que todas las superficies
+    reportan la misma puntuación de impacto y que el impacto ya no repite el salario (§9); que el alcance por rol y el ocultamiento se sostienen en el
+    servidor MCP (§15); y que los servicios responden en tiempo interactivo con 5,000 personas.</p>
+  <div class="box red">
+    <h4>Lo que no establece</h4>
+    <p>No demuestra que las puntuaciones de impacto midan la contribución en una organización real, que las puntuaciones de riesgo predigan salidas ni
+      que algún usuario decida mejor con la plataforma que sin ella. Cada número anterior proviene de organizaciones sintéticas cuya estructura eligió el
+      generador. Las pruebas verifican el software frente a su especificación; ninguna valida la especificación frente al mundo.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>17 · Evaluación</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page tight" id="s18">
+  <div class="eyebrow">18 · Hallazgos</div>
+  <h1>Dieciséis defectos y el método <em>que encontró cada uno</em></h1>
+  <p class="lead">Cada defecto de la lista salió con una suite de pruebas que pasaba. La columna de la derecha es el principal resultado metodológico de
+    la revisión: la mayoría se encontró mirando lo que el software producía, no afirmando lo que debía producir.</p>
+  <table>
+    <tr><th>#</th><th>Defecto</th><th>Encontrado por</th><th>Estado</th></tr>
+    <tr><td>1</td><td>El impacto era un sustituto del salario, copiado en ocho lugares</td><td>Leer el código frente a la documentación</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>2</td><td>La API ignoraba las casillas de restricciones de la simulación</td><td>Leer el código</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>3</td><td>El objetivo de suma bruta premiaba la plantilla sobre el impacto</td><td>Gráfica renderizada: se perdía la mitad del quintil superior</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>4</td><td>Una ejecución diferida del control sobrescribía resultados más recientes</td><td>Prueba en navegador de un control nuevo</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>5</td><td>Tres páginas ilegibles en el tema por defecto</td><td>Captura de pantalla de todas las páginas</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>6</td><td>Reducción de rotación de L&amp;D mostrada como 1,049 %</td><td>Captura: métrica fuera de sus límites</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>7</td><td>Monte Carlo compara trayectorias anuales con una línea mensual</td><td>Límites: 100 % en todos los escenarios</td><td><span class="badge b-rej">abierto</span></td></tr>
+    <tr><td>8</td><td>CUSUM se dispara para todos los empleados</td><td>Límites: alertas = plantilla</td><td><span class="badge b-rej">abierto</span></td></tr>
+    <tr><td>9</td><td>La página de movilidad devolvía 500 en la organización grande</td><td>Medir cada endpoint a tamaño completo</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>10</td><td>Ciclos cuadráticos: resiliencia 27 s, salud 12 s</td><td>Perfilado a tamaño completo</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>11</td><td>Intermediación exacta 264 s; ciclo de habilidades 11.5 s</td><td>Conectar la biblioteca a la aplicación</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>12</td><td>Los cortes fijos fallaron con la nueva escala de puntuación</td><td>Capturas tras el cambio de puntuación</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>13</td><td>SSRF, entradas sin límites, secretos en las imágenes</td><td>Lectura de seguridad; escáneres de CI</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>14</td><td>La CI fallaba en Python 3.12 (PuLP 4)</td><td>Matriz de CI con varias versiones</td><td><span class="badge b-acc">corregido</span></td></tr>
+    <tr><td>15</td><td>Prueba de equidad contrafactual verdadera por construcción</td><td>Leer la prueba frente a la teoría</td><td><span class="badge b-pro">documentado</span></td></tr>
+    <tr><td>16</td><td>La documentación afirmaba funciones y cifras que no se cumplían</td><td>Escribir la documentación frente al código</td><td><span class="badge b-acc">corregido</span></td></tr>
+  </table>
+  <h2>18.1 Patrones</h2>
+  <p><b>Una capacidad no está terminada hasta que la ruta que ve el usuario la usa.</b> Los defectos 1, 2 y 11 comparten causa: la biblioteca tenía
+    pruebas, la aplicación no estaba conectada a ella y nada fallaba. Una prueba por cada control visible que verifique que el control cambia el
+    resultado habría detectado los tres.</p>
+  <p><b>Los límites son afirmaciones baratas.</b> Los defectos 6, 7 y 8 produjeron números que no pueden ser ciertos. Una prueba de contrato por endpoint
+    que revise unidades y rangos, no solo la forma, cuesta una línea cada una.</p>
+  <p><b>Hay que mirar el producto.</b> Los defectos 3, 4, 5, 6 y 12 eran invisibles para la verificación de tipos, las compilaciones y las pruebas de API,
+    y obvios en una captura. Un recorrido de capturas en CI por todas las páginas, en ambos temas, es el control más barato que le falta al proyecto.</p>
+  <p><b>Hay que medir a tamaño completo.</b> Los defectos 9–11 no existen con 50 empleados.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>18 · Hallazgos</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s19">
+  <div class="eyebrow">19 · Revisión crítica</div>
+  <h1>Amenazas a la validez <em>y lo que el proyecto hace bien</em></h1>
+  <h2>19.1 Validez de constructo</h2>
+  <p>Los pesos de la puntuación de impacto (40/30/20/10) son una decisión de modelado, no una estimación; ningún desenlace se ha usado para ajustarlos
+    ni para probarlos. La correlación de rangos con el salario muestra lo que la puntuación no es; nada muestra todavía lo que es. El riesgo de rotación
+    en la aplicación es una heurística salarial con ruido. "Impacto" significa, por tanto, "la puntuación compuesta de la plataforma", y las afirmaciones
+    sobre contribución deben esperar a los datos reales.</p>
+  <h2>19.2 Validez interna</h2>
+  <p>El generador, la analítica y las pruebas los escribió el mismo proyecto, y en la segunda fase en buena parte el mismo agente. Un generador que siembra
+    intermediarios y un detector que los encuentra confirman consistencia, no descubrimiento. Los resultados de optimización son exactos para el modelo
+    planteado, pero su significado hereda cada supuesto de las puntuaciones que optimizan.</p>
+  <h2>19.3 Validez externa</h2>
+  <p>Todas las organizaciones son sintéticas, con estructuras de niveles, formas de red y distribuciones de habilidades elegidas por el generador. Los
+    datos reales de RR. HH. tienen taxonomías inconsistentes, historiales incompletos y metadatos de colaboración cuya recolección requiere consentimiento.
+    Nada en esta revisión predice cómo se comporta la plataforma con ellos.</p>
+  <h2>19.4 Límites y deuda de ingeniería</h2>
+  <ul>
+    <li>Dos defectos abiertos que vuelven poco fiables dos páginas: Monte Carlo (§13.2) y CUSUM (§13.3).</li>
+    <li>La API web no aplica el RBAC; los endpoints de administración no tienen autenticación (§16.1).</li>
+    <li>El flujo de datos reales no está conectado a los servicios; la mayoría de las peticiones de datos reales devuelve 501 (§8.4).</li>
+    <li>La rotación, la detección de nexos, las comunidades y los análisis de Pareto y sensibilidad existen solo en la biblioteca (§10).</li>
+    <li>La primera carga de una organización de 5,000 personas tarda 28 s; la página de movilidad, 6.6 s.</li>
+    <li>Llaves, webhooks y cachés viven en la memoria del proceso; un servidor MCP por HTTP lleva una sola identidad.</li>
+  </ul>
+  <h2>19.5 Lo que el proyecto hace inusualmente bien</h2>
+  <div class="box green">
+    <h4>Fortalezas</h4>
+    <ul>
+      <li><b>La autoridad humana es estructural.</b> Toda optimización acepta correcciones; nada actúa sobre una sugerencia; las reglas de lenguaje se verifican con pruebas.</li>
+      <li><b>Restricciones, no clasificaciones.</b> El optimizador garantiza la cobertura de liderazgo y de habilidades o explica por qué el presupuesto no alcanza.</li>
+      <li><b>El determinismo como método.</b> Las salidas con semilla permiten demostrar por comparación que cada refactorización conserva el comportamiento, lo que volvió seguro un trabajo agresivo de desempeño.</li>
+      <li><b>Valores de privacidad por defecto que sobreviven a nuevas interfaces.</b> El servidor MCP aplica el mismo RBAC y oculta los nombres antes de que cualquier modelo los vea.</li>
+      <li><b>Modos de falla honestos.</b> Las alternativas mantienen las páginas funcionando sin Prophet, PuLP o un modelo local, e indican qué ruta se usó.</li>
+      <li><b>Código abierto y local.</b> Sin costo de licencias y sin que los datos de los empleados salgan del despliegue.</li>
+    </ul>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>19 · Revisión crítica</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s20">
+  <div class="eyebrow">20 · Conclusión</div>
+  <h1>La optimización, resuelta por diseño. <em>La contribución, aún sin medir.</em></h1>
+  <h2>20.1 Respuestas a las preguntas de investigación</h2>
+  <table>
+    <tr><th>PI</th><th>Respuesta</th><th>Fundamento y matices</th></tr>
+    <tr><td>PI1</td><td>Sí</td><td>El optimizador aplica la cobertura de liderazgo y de habilidades críticas, la reporta, explica la infactibilidad y acepta correcciones; con el objetivo por rango conserva el quintil superior de impacto (10/10 con el 80 % en la organización pequeña del escenario A, 97/100 en la mediana). Exacto para el modelo planteado; el modelo en sí no está validado.</td></tr>
+    <tr><td>PI2</td><td>Todavía no se puede responder</td><td>La condición necesaria se cumple: la correlación con el salario bajó de 0.98–0.99 a 0.61–0.77. La suficiencia requiere desenlaces de una organización real.</td></tr>
+    <tr><td>PI3</td><td>En parte</td><td>Sí para el servidor MCP y para el enmascaramiento de salarios de la API pública, ambos con pruebas; no para la API web, donde el RBAC no se aplica y los endpoints de administración están abiertos.</td></tr>
+    <tr><td>PI4</td><td>Planteado en §17–§19</td><td>La evidencia verifica el software frente a su especificación con datos sintéticos; no valida la especificación, y dos páginas reportan números imposibles.</td></tr>
+  </table>
+  <h2>20.2 El valor real del proyecto hoy</h2>
+  <p>Como ingeniería, el valor es un sistema que funciona, con pruebas y documentación, y que hace algo que la mayoría de las herramientas de plantilla no
+    hace: optimiza la retención bajo un presupuesto con restricciones estructurales, revisa el resultado en busca de impacto adverso y deja cada decisión
+    en manos de las personas. Su auditoría agregó un método reutilizable, comparaciones deterministas, tiempos a tamaño completo e inspección de capturas,
+    que encontró más defectos que sus 762 pruebas.</p>
+  <p>Como herramienta de decisión, su valor sigue siendo una hipótesis. Es una plataforma de demostración creíble para un piloto: muestra cómo se ve un
+    escenario de presupuesto con restricciones y revisión de equidad, sobre datos cuya estructura se conoce. Todavía no está lista para informar una
+    decisión real, y su propia interfaz lo dice con el lenguaje que usa.</p>
+  <h2>20.3 Próximos pasos recomendados, por orden de valor como evidencia</h2>
+  <ol>
+    <li>Corregir los dos defectos abiertos (unidades de Monte Carlo; estacionariedad del generador y umbrales de CUSUM) y agregar verificaciones de límites por endpoint.</li>
+    <li>Aplicar el RBAC y la autenticación en la API web; cerrar los endpoints de administración.</li>
+    <li>Hacer un piloto con datos anonimizados de una organización que dé su consentimiento, por el flujo real; probar si el impacto predice desenlaces que los gerentes reconozcan.</li>
+    <li>Entrenar y calibrar el modelo de rotación con salidas etiquetadas; cambiar la detección de nexos a la regla de la biblioteca.</li>
+    <li>Agregar a la CI un recorrido de capturas y pruebas de contrato por endpoint.</li>
+    <li>Encargar una auditoría de sesgo independiente antes de cualquier uso que afecte a empleados reales.</li>
+  </ol>
+  <div class="box gold">
+    <p style="font-family:var(--fd);font-size:10.5pt;color:var(--primary)">La primera fase construyó las capacidades. La auditoría hizo que hicieran lo
+      que dicen. La siguiente fase tiene que demostrar que lo que dicen es cierto para personas reales, y la plataforma ya es lo bastante honesta para
+      ponerla a prueba.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>20 · Conclusión</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="sref">
+  <div class="eyebrow">Referencias</div>
+  <h1>Fuentes</h1>
+  <div class="cols small">
+    <div>
+      <p>Barocas, S., Hardt, M., y Narayanan, A. (2023). <i>Fairness and Machine Learning: Limitations and Opportunities</i>. MIT Press.</p>
+      <p>Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. <i>Journal of Mathematical Sociology</i>, 2(1), 113–120.</p>
+      <p>Brandes, U. (2001). A faster algorithm for betweenness centrality. <i>Journal of Mathematical Sociology</i>, 25(2), 163–177.</p>
+      <p>Brandes, U., y Pich, C. (2007). Centrality estimation in large networks. <i>International Journal of Bifurcation and Chaos</i>, 17(7), 2303–2318.</p>
+      <p>Chawla, N. V., Bowyer, K. W., Hall, L. O., y Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. <i>JAIR</i>, 16, 321–357.</p>
+      <p>Chen, T., y Guestrin, C. (2016). XGBoost: A scalable tree boosting system. <i>KDD 2016</i>, 785–794.</p>
+      <p>Clauset, A., Newman, M. E. J., y Moore, C. (2004). Finding community structure in very large networks. <i>Physical Review E</i>, 70, 066111.</p>
+      <p>Cross, R., y Parker, A. (2004). <i>The Hidden Power of Social Networks</i>. Harvard Business School Press.</p>
+      <p>Forrest, J., y Lougee-Heimer, R. (2005). CBC user guide. En <i>INFORMS Tutorials in Operations Research</i>, 257–277.</p>
+      <p>Freeman, L. C. (1977). A set of measures of centrality based on betweenness. <i>Sociometry</i>, 40(1), 35–41.</p>
+      <p>Griffeth, R. W., Hom, P. W., y Gaertner, S. (2000). A meta-analysis of antecedents and correlates of employee turnover. <i>Journal of Management</i>, 26(3), 463–488.</p>
+      <p>Hevner, A. R., March, S. T., Park, J., y Ram, S. (2004). Design science in information systems research. <i>MIS Quarterly</i>, 28(1), 75–105.</p>
+      <p>Kellerer, H., Pferschy, U., y Pisinger, D. (2004). <i>Knapsack Problems</i>. Springer.</p>
+      <p>Kusner, M. J., Loftus, J., Russell, C., y Silva, R. (2017). Counterfactual fairness. <i>NeurIPS 30</i>.</p>
+      <p>Liu, F. T., Ting, K. M., y Zhou, Z.-H. (2008). Isolation forest. <i>ICDM 2008</i>, 413–422.</p>
+      <p>Lundberg, S. M., y Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS 30</i>.</p>
+    </div>
+    <div>
+      <p>Marler, J. H., y Boudreau, J. W. (2017). An evidence-based review of HR analytics. <i>International Journal of Human Resource Management</i>, 28(1), 3–26.</p>
+      <p>Metropolis, N., y Ulam, S. (1949). The Monte Carlo method. <i>JASA</i>, 44(247), 335–341.</p>
+      <p>Mitchell, S., O'Sullivan, M., y Dunning, I. (2011). PuLP: A linear programming toolkit for Python. University of Auckland.</p>
+      <p>Mitchell, T. R., Holtom, B. C., Lee, T. W., Sablynski, C. J., y Erez, M. (2001). Why people stay: Using job embeddedness to predict voluntary turnover. <i>Academy of Management Journal</i>, 44(6), 1102–1121.</p>
+      <p>Montgomery, D. C. (2009). <i>Introduction to Statistical Quality Control</i> (6.ª ed.). Wiley.</p>
+      <p>Page, E. S. (1954). Continuous inspection schemes. <i>Biometrika</i>, 41(1/2), 100–115.</p>
+      <p>Page, L., Brin, S., Motwani, R., y Winograd, T. (1999). The PageRank citation ranking: Bringing order to the web. Stanford InfoLab.</p>
+      <p>Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. En <i>Advances in Large Margin Classifiers</i>, MIT Press.</p>
+      <p>Raghavan, U. N., Albert, R., y Kumara, S. (2007). Near linear time algorithm to detect community structures in large-scale networks. <i>Physical Review E</i>, 76, 036106.</p>
+      <p>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology</i>, 15(1), 72–101.</p>
+      <p>Tambe, P., Cappelli, P., y Yakubovich, V. (2019). Artificial intelligence in human resources management. <i>California Management Review</i>, 61(4), 15–42.</p>
+      <p>Taylor, S. J., y Letham, B. (2018). Forecasting at scale. <i>The American Statistician</i>, 72(1), 37–45.</p>
+      <h3 style="margin-top:8px">Regulación</h3>
+      <p>Reglamento (UE) 2024/1689 (Ley de Inteligencia Artificial), art. 14 y Anexo III. Reglamento (UE) 2016/679 (RGPD), arts. 22 y 88. EEOC, Uniform Guidelines on Employee Selection Procedures, 29 CFR Part 1607 (1978). Ley Local 144 de 2021 de la Ciudad de Nueva York. Ley Federal de Protección de Datos Personales en Posesión de los Particulares, DOF 20 de marzo de 2025. Especificación de Model Context Protocol (modelcontextprotocol.io).</p>
+      <h3 style="margin-top:8px">Registros del proyecto</h3>
+      <p>Código y pruebas: <span class="mono">backend/</span>, <span class="mono">models/</span>, <span class="mono">optimization_engine/</span>, <span class="mono">mcp_server/</span>, <span class="mono">tests/</span>.
+        Documentación: <span class="mono">docs/ARCHITECTURE.md</span>, <span class="mono">APPLIED_AI.md</span>, <span class="mono">ENGINEERING.md</span>, <span class="mono">BUSINESS_VALUE.md</span>, <span class="mono">LESSONS_LEARNED.md</span>, <span class="mono">MCP_SERVER.md</span>. CI: <span class="mono">.github/workflows/ci.yml</span>. Capturas: <span class="mono">docs/images/screenshots/</span>.</p>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>Referencias</span><span class="pn"></span></div>
+</section>
+
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll("section.page"));
+  pages.forEach(function (p, i) { var n = p.querySelector(".pn"); if (n) n.textContent = String(i + 1); });
+  document.querySelectorAll(".tp").forEach(function (t) {
+    var target = document.getElementById(t.getAttribute("data-ref"));
+    t.textContent = target ? String(pages.indexOf(target) + 1) : "";
+  });
+  if (location.search.indexOf("check") >= 0) {
+    var over = [];
+    pages.forEach(function (p, i) {
+      var foot = p.querySelector(".foot"); var limit = foot ? foot.getBoundingClientRect().top : p.getBoundingClientRect().bottom;
+      var maxBottom = 0;
+      Array.prototype.forEach.call(p.children, function (c) { if (c !== foot && !c.classList.contains("meta")) { maxBottom = Math.max(maxBottom, c.getBoundingClientRect().bottom); } });
+      if (maxBottom > limit - 2) over.push((i + 1) + ":" + (p.id || "cover") + ":+" + Math.round(maxBottom - limit) + "px");
+    });
+    var d = document.createElement("div"); d.id = "overflow-report"; d.textContent = "OVERFLOW[" + over.join(",") + "]"; document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>

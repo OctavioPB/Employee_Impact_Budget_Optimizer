@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EIBO · Employee Impact &amp; Budget Optimizer: An Academic Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #003366; --primary-80: #1A4D80; --primary-60: #336699; --primary-30: #99BBDD; --primary-10: #E0EAF4;
+  --gold: #C8982A; --gold-light: #E8C46A; --dark: #1C1C2E; --mid: #6B7280; --light: #F4F6F9; --white: #FFFFFF;
+  --green: #27B97C; --green-ice: #E0F7EF; --red: #E03448; --red-ice: #FDE7EA; --orange: #F07020; --orange-ice: #FEF0E6;
+  --purple: #7C4DBD; --purple-ice: #EFE8F8;
+  --fd: 'Fraunces', Georgia, serif; --fb: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--white); color: var(--dark); font-family: var(--fb);
+  font-size: 9.1pt; line-height: 1.43; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.5in 0.6in 0.66in; position: relative; overflow: hidden;
+  page-break-after: always; break-after: page; }
+.page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); }
+.foot { position: absolute; bottom: 0.32in; left: 0.62in; right: 0.62in; display: flex; justify-content: space-between;
+  font-size: 7.2pt; color: var(--mid); border-top: 1px solid var(--primary-10); padding-top: 5px; }
+.foot b { font-family: var(--fd); color: var(--primary); font-weight: 600; letter-spacing: .5px; }
+.foot b i { color: var(--gold); }
+.eyebrow { font-size: 7.4pt; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); font-weight: 600;
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); display: inline-block; }
+h1 { font-family: var(--fd); font-weight: 300; font-size: 19pt; line-height: 1.1; color: var(--primary); margin: 0 0 6px; }
+h1 em { font-style: italic; color: var(--gold); }
+h2 { font-family: var(--fd); font-weight: 400; font-size: 11.6pt; color: var(--primary); margin: 8px 0 2px; }
+h3 { font-size: 9.6pt; font-weight: 600; color: var(--primary-80); margin: 8px 0 2px; }
+p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+.lead { font-size: 9.7pt; color: var(--primary-80); margin-bottom: 6px; }
+code, .mono { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 8.2pt; color: var(--primary-80);
+  background: var(--primary-10); padding: 0 3px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; margin: 3px 0 6px; }
+th { background: var(--primary); color: #fff; font-weight: 500; font-size: 6.9pt; letter-spacing: 1.1px; text-transform: uppercase;
+  text-align: left; padding: 3px 5px; }
+td { padding: 2.6px 5px; border-bottom: 1px solid var(--primary-10); vertical-align: top; }
+tr:nth-child(even) td { background: #F7FAFD; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.cap { font-size: 7.6pt; color: var(--mid); margin: -2px 0 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.box { background: var(--primary-10); border-left: 3px solid var(--primary); padding: 7px 11px; border-radius: 0 6px 6px 0; margin: 6px 0 8px; }
+.box.gold { background: #FBF4E4; border-left-color: var(--gold); }
+.box.red { background: var(--red-ice); border-left-color: var(--red); }
+.box.green { background: var(--green-ice); border-left-color: var(--green); }
+.box h4 { margin: 0 0 3px; font-size: 7.2pt; letter-spacing: 2.4px; text-transform: uppercase; color: var(--primary); }
+.box.gold h4 { color: #8A6512; } .box.red h4 { color: #9B1C2C; } .box.green h4 { color: #0D5C3A; }
+.box p, .box li { font-size: 8.1pt; margin-bottom: 2px; }
+ul, ol { margin: 0 0 6px 16px; padding: 0; } li { margin-bottom: 2px; }
+.badge { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 7pt; font-weight: 600; white-space: nowrap; }
+.b-acc { background: var(--green-ice); color: #0D5C3A; } .b-rej { background: var(--red-ice); color: #9B1C2C; }
+.b-pro { background: var(--orange-ice); color: #8A3A08; } .b-sup { background: #ECEEF2; color: #4B5563; }
+.b-na { background: var(--purple-ice); color: #4B2A85; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
+.stat { background: var(--light); border-radius: 6px; padding: 7px 9px; }
+.stat .v { font-family: var(--fd); font-size: 17pt; font-weight: 300; color: var(--dark); line-height: 1; }
+.stat .v small { font-size: 8pt; color: var(--gold); font-family: var(--fb); }
+.stat .l { font-size: 6.8pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mid); margin-top: 3px; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 7.8pt; }
+.bar .lab { width: 190px; text-align: right; color: var(--mid); flex-shrink: 0; }
+.bar .track { flex: 1; height: 15px; background: var(--light); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; color: #fff; font-size: 7pt; font-weight: 600; display: flex; align-items: center; padding-left: 6px; }
+.flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; margin: 6px 0; }
+.flow .st { flex: 1 1 0; min-width: 0; background: var(--primary-10); border-radius: 5px; padding: 5px 6px; font-size: 7.2pt; line-height: 1.3; }
+.flow .st b { display: block; color: var(--primary); font-size: 7.6pt; }
+.flow .st.g { background: #FBF4E4; } .flow .st.r { background: var(--red-ice); } .flow .st.gr { background: var(--green-ice); }
+.flow .ar { align-self: center; color: var(--gold); font-weight: 700; }
+img.shot { width: 100%; border: 1px solid var(--primary-10); border-radius: 5px; display: block; }
+.fig { margin: 4px 0 8px; }
+/* cover */
+.cover { background: var(--primary); color: #fff; padding: 0.9in 0.8in;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px; }
+.cover::before { height: 6px; }
+.cover .series { font-size: 8pt; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light); }
+.cover h1 { color: #fff; font-size: 34pt; margin-top: 1.2in; }
+.cover h1 em { color: var(--gold-light); }
+.cover .sub { font-family: var(--fd); font-weight: 300; font-size: 13pt; color: #D7E3F0; max-width: 5.6in; margin-top: 14px; }
+.cover .ed { display: inline-block; margin-top: 22px; border: 1px solid var(--gold); color: var(--gold-light); padding: 4px 12px;
+  border-radius: 14px; font-size: 8pt; letter-spacing: 2.5px; text-transform: uppercase; }
+.cover .meta { position: absolute; bottom: 0.9in; left: 0.8in; right: 0.8in; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+.cover .meta .k { font-size: 7pt; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 4px; }
+.cover .meta .vv { font-size: 10pt; color: #fff; } .cover .meta .vv span { display: block; font-size: 8.5pt; color: #B8CBE0; }
+.cover .mono-mark { position: absolute; top: 0.85in; right: 0.8in; font-family: var(--fd); font-weight: 600; font-size: 22pt; color: #fff; }
+.cover .mono-mark i { color: var(--gold-light); }
+.cover .disc { margin-top: 26px; max-width: 5.8in; font-size: 8.4pt; color: #C9D7E6; border-left: 2px solid var(--gold); padding-left: 12px; }
+.toc { columns: 1; font-size: 9pt; }
+.toc div { display: flex; gap: 8px; padding: 3.2px 0; border-bottom: 1px dotted var(--primary-30); }
+.toc div span:first-child { width: 26px; color: var(--gold); font-weight: 600; }
+.toc div span:nth-child(2) { flex: 1; } .toc div span:last-child { color: var(--mid); }
+.kw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.kw span { font-size: 7pt; padding: 1px 8px; border-radius: 10px; background: var(--primary-10); color: var(--primary-80); }
+.small { font-size: 8pt; } .muted { color: var(--mid); }
+.page.tight { font-size: 8.75pt; line-height: 1.38; }
+.page.tight table { font-size: 7.5pt; } .page.tight td { padding: 2.2px 5px; }
+.page.tight .box p, .page.tight .box li { font-size: 7.8pt; }
+</style>
+
+</head>
+<body>
+
+<section class="page cover">
+  <div class="series">OPB Reference Series · Academic Review</div>
+  <div class="mono-mark">O<i>PB</i></div>
+  <h1>The machine suggests.<br><em>People decide.</em></h1>
+  <div class="sub">An engineering review of a decision-support platform for workforce budget decisions: impact scoring,
+    collaboration-network analysis, constrained optimization, forecasting and fairness auditing; the audit that tested it; and the
+    interfaces that expose it to people and to language models.</div>
+  <div class="ed">Edition 1 · repository state of 22 December 2026</div>
+  <div class="disc">This document is a technical and critical review, not a commercial proposal. Every figure was measured on the
+    repository (<span class="mono" style="background:transparent;color:#E8C46A">master</span> at commit 5960e1c, pull request #17)
+    with the tests and scripts described in §6, or comes from published research cited in the references. Every organization in it is
+    synthetic: no result has yet been obtained on real employee data or with real users. The audit, the fixes and the measurements were
+    produced with an AI coding agent working under the product owner's direction; the owner chose the scoring and optimization changes.</div>
+  <div class="meta">
+    <div><div class="k">Author</div><div class="vv">Octavio Pérez Bravo<span>Data &amp; AI Strategy Architect</span></div></div>
+    <div><div class="k">Subject system</div><div class="vv">EIBO · Employee Impact &amp; Budget Optimizer<span>Repository state of 22 Dec 2026</span></div></div>
+    <div><div class="k">Date</div><div class="vv">December 2026<span>Edition 1</span></div></div>
+  </div>
+</section>
+
+
+<section class="page tight" id="sabs">
+  <div class="eyebrow">Contents</div>
+  <h1>Index</h1>
+  <div class="toc">
+    <div><span>—</span><span>Abstract</span><span class="tp" data-ref="sabs"></span></div>
+    <div><span>1</span><span>Introduction: problem, research questions and scope</span><span class="tp" data-ref="s1"></span></div>
+    <div><span>2</span><span>Context: the workforce budget decision and its regulation</span><span class="tp" data-ref="s2"></span></div>
+    <div><span>3</span><span>Business value: hypothesis, users, costs and position</span><span class="tp" data-ref="s3"></span></div>
+    <div><span>4</span><span>Theoretical framework I: impact, networks and attrition</span><span class="tp" data-ref="s4"></span></div>
+    <div><span>5</span><span>Theoretical framework II: optimization, forecasting, monitoring and fairness</span><span class="tp" data-ref="s5"></span></div>
+    <div><span>6</span><span>Methodology: design science, then an audit with a measurement protocol</span><span class="tp" data-ref="s6"></span></div>
+    <div><span>7</span><span>Architecture: two analytics tiers and one request path</span><span class="tp" data-ref="s7"></span></div>
+    <div><span>8</span><span>Data: synthetic organizations, determinism and state</span><span class="tp" data-ref="s8"></span></div>
+    <div><span>9</span><span>Impact scoring: from eight copies of a pay proxy to one model</span><span class="tp" data-ref="s9"></span></div>
+    <div><span>10</span><span>Attrition risk and the collaboration network: what is live, what is library</span><span class="tp" data-ref="s10"></span></div>
+    <div><span>11</span><span>Optimization I: constraints that the interface promised</span><span class="tp" data-ref="s11"></span></div>
+    <div><span>12</span><span>Optimization II: an objective that stopped rewarding headcount</span><span class="tp" data-ref="s12"></span></div>
+    <div><span>13</span><span>Forecasting and monitoring: two results that cannot be right</span><span class="tp" data-ref="s13"></span></div>
+    <div><span>14</span><span>Fairness, pay equity, resilience, health and learning</span><span class="tp" data-ref="s14"></span></div>
+    <div><span>15</span><span>Interfaces: nineteen pages for people, thirteen tools for language models</span><span class="tp" data-ref="s15"></span></div>
+    <div><span>16</span><span>Security and engineering: hardening, CI and the supply chain</span><span class="tp" data-ref="s16"></span></div>
+    <div><span>17</span><span>Evaluation: tests, performance and what they establish</span><span class="tp" data-ref="s17"></span></div>
+    <div><span>18</span><span>Findings that no metric showed</span><span class="tp" data-ref="s18"></span></div>
+    <div><span>19</span><span>Critical review: threats to validity and limits</span><span class="tp" data-ref="s19"></span></div>
+    <div><span>20</span><span>Conclusion: answers to the research questions and actual value</span><span class="tp" data-ref="s20"></span></div>
+    <div><span>—</span><span>References</span><span class="tp" data-ref="sref"></span></div>
+  </div>
+  <div class="eyebrow" style="margin-top:10px">Abstract</div>
+  <p>Organizations that must fit a payroll into a smaller budget usually decide with salary tables, performance ratings and managers'
+    judgement, none of which shows what the organization loses when a given person leaves. This review examines EIBO, an open-source
+    decision-support platform that scores each employee's organizational impact, estimates retention risk, analyses the collaboration
+    network, solves an integer linear program for the set of roles that preserves the most capability within a budget, and audits the
+    outcome for adverse impact. It never decides: every output is a suggestion that people can override.</p>
+  <p>The platform was built in twenty feature sprints and then audited. The audit found that the web application did not use its own models:
+    eight copies of a heuristic made "impact" a near-copy of pay (Spearman 0.98–0.99 with salary), and two optimizer constraints shown in the
+    interface were ignored. Routing all surfaces through the library model lowered that correlation to 0.61–0.77; enforcing the constraints and
+    replacing the objective with rank-weighted impact and a per-person cost raised retention of the top impact quintile at 80 % of spend from
+    5 of 10 to 10 of 10. The suite of 762 tests (71.4 % coverage) passes; rendering every page exposed defects that no test had seen, two of
+    which remain open. The central finding: the optimization and the privacy controls now do what they claim; whether the scores measure real
+    contribution can only be settled with real data and real users.</p>
+  <div class="kw"><span>people analytics</span><span>workforce planning</span><span>integer linear programming</span><span>organizational network analysis</span>
+    <span>algorithmic fairness</span><span>human-in-the-loop</span><span>decision support</span><span>Model Context Protocol</span><span>design science</span></div>
+  <div class="foot"><b>O<i>PB</i></b><span>EIBO · An academic review · O. Pérez Bravo</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s1">
+  <div class="eyebrow">01 · Introduction</div>
+  <h1>A budget decision that must keep <em>the organization working</em></h1>
+  <p class="lead">When payroll has to shrink, the hard question is not how much to save but which combination of people preserves the
+    organization's ability to function. Most tools answer a different question.</p>
+  <h2>1.1 Motivation</h2>
+  <p>Budget pressure arrives as a cost target, a hiring freeze, a merger or a year-end overrun. In each case leaders decide which roles to keep
+    with three inputs: salary and headcount, which say what a person costs but not what losing them costs; performance ratings, which are
+    backward-looking and blind to structural value; and managers' judgement, which is rich in context but inconsistent across departments and
+    unable to hold many constraints at once. The person who connects two teams, or who is the only one who understands a critical system, can
+    look ordinary in all three. Decisions made this way remove critical knowledge, leave teams without a leader and fragment collaboration in
+    ways that surface only months later.</p>
+  <h2>1.2 Problem statement</h2>
+  <p>The project asks whether a system can turn "we must spend 20 % less" into a configuration of retained roles that is optimal for stated
+    constraints, explain why, check it for adverse impact, and still leave every decision, and its rationale, to people. A second question
+    follows from building it: whether such outputs can be exposed through a web interface, a public API and language-model clients without
+    leaking what each user's role should not see.</p>
+  <h2>1.3 Research questions</h2>
+  <table>
+    <tr><th>RQ</th><th>Question</th><th>Answered in</th></tr>
+    <tr><td>RQ1</td><td>Can an optimizer produce budget scenarios that provably preserve organizational function (leadership, critical skills) while remaining fully overridable by people?</td><td>§11, §12, §17</td></tr>
+    <tr><td>RQ2</td><td>Does the impact score measure contribution rather than pay, and how would we know?</td><td>§9, §10, §19</td></tr>
+    <tr><td>RQ3</td><td>Can people-analytics outputs be served to a UI, an API and an LLM client while role scope, salary masking and privacy hold?</td><td>§15, §16</td></tr>
+    <tr><td>RQ4</td><td>What does the platform's own evidence establish, what does it not, and what is its actual value at its current stage?</td><td>§17–§20</td></tr>
+  </table>
+  <h2>1.4 Contributions</h2>
+  <ul>
+    <li>A description of the platform as built, separating the analytics library from what the running application actually computes (§7–§10).</li>
+    <li>A reformulated optimization objective, rank-weighted impact with a per-person headcount cost, measured against the raw-sum objective on four organizations and three budgets (§12).</li>
+    <li>A measurement protocol for auditing analytics software: deterministic outputs diffed before and after every refactor, timing on the largest dataset, and inspection of every rendered page in both themes (§6).</li>
+    <li>A catalogue of sixteen defects found by that protocol, with the method that found each, and an honest account of the two still open (§13, §18).</li>
+    <li>A Model Context Protocol server that applies the platform's role-based access to language-model clients and redacts names by default (§15).</li>
+  </ul>
+  <h2>1.5 Scope and conventions</h2>
+  <p>The review covers the repository on 22 December 2026: 45 commits on the main branch since 11 May 2026, the last being the merge of
+    pull request #17. It does not evaluate any real workforce decision. "Impact score" means the 0–100 model score of §9; "impact percentile"
+    its rank within the organization. Following the project's language rules, people outside a suggested plan are "not retained in simulation".</p>
+  <div class="box">
+    <h4>Conflict of interest</h4>
+    <p>The author is the product owner. The audit, most fixes and every measurement in this review were produced by an AI coding agent under the
+      owner's direction; the owner selected the scoring and objective changes among options the agent laid out. The review therefore cites only
+      recorded measurements, reports open defects with the same prominence as fixes, and treats self-measurement as a threat to validity (§19).</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>1 · Introduction</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s2">
+  <div class="eyebrow">02 · Context</div>
+  <h1>A decision with large stakes and <em>thin analytical support</em></h1>
+  <h2>2.1 The analytical gap</h2>
+  <p>People analytics has grown from reporting toward prediction, yet reviews of the field find most organizations still at descriptive
+    reporting, with little evidence linking analytics to decisions (Marler &amp; Boudreau, 2017). Applying AI to human-resource decisions
+    raises specific difficulties: outcomes are rare and noisy, data sets are small, decisions are consequential for individuals, and fairness
+    and explainability are not optional (Tambe, Cappelli &amp; Yakubovich, 2019). Budget scenarios are a clear case: they combine a cost
+    constraint, structural requirements and people's careers, and they are usually modelled in spreadsheets that hold none of these together.</p>
+  <h2>2.2 The organization behind the organization chart</h2>
+  <p>Organizational network analysis shows that work flows through informal ties that the hierarchy does not record, and that a few people
+    often broker most of the flow between groups (Cross &amp; Parker, 2004). Their departure can disconnect teams even when their formal role
+    seems minor. Turnover research adds that departure is predicted by embeddedness, fit and pay relative to alternatives more than by any
+    single rating (Griffeth, Hom &amp; Gaertner, 2000; Mitchell et al., 2001). Both literatures argue for measuring structural value directly,
+    which is what EIBO attempts.</p>
+  <h2>2.3 Regulation: employment AI is high-risk</h2>
+  <table>
+    <tr><th>Instrument</th><th>What it requires</th><th>Relevance to EIBO</th></tr>
+    <tr><td>EU AI Act, Regulation (EU) 2024/1689</td><td>AI used for decisions on promotion, termination, task allocation or performance monitoring is high-risk (Annex III, point 4); high-risk systems need human oversight (Art. 14)</td><td>Human-in-the-loop design; overrides and audit trail</td></tr>
+    <tr><td>GDPR, Arts. 22 and 88</td><td>Right not to be subject to solely automated decisions with significant effects; specific rules for employment data</td><td>The platform never decides; suggestions only</td></tr>
+    <tr><td>EEOC Uniform Guidelines (1978), 29 CFR 1607.4(D)</td><td>A selection rate below four-fifths of the highest group's indicates adverse impact</td><td>Fairness audit of scores and simulated selections</td></tr>
+    <tr><td>New York City Local Law 144 (2021)</td><td>Independent bias audits before automated employment decision tools are used (enforced from July 2023)</td><td>Audit method is built in; independent audit is not</td></tr>
+    <tr><td>Mexico, LFPDPPP (DOF, 20 March 2025)</td><td>Consent, purpose limitation and security duties for personal data held by private parties</td><td>Local deployment; no data egress; LLM names redacted</td></tr>
+  </table>
+  <p class="cap">Table 2.1. Rules that shape the design. The review does not assess legal compliance; it records which design choices respond to which rule.</p>
+  <h2>2.4 Confidentiality as a design constraint</h2>
+  <p>Workforce data combines pay, performance and predicted departure: few data sets are more sensitive. The project therefore set four
+    non-negotiable principles before writing code: human-in-the-loop, local deployment with no employee data sent to external services,
+    explainability of every score, and an open-source stack. These principles recur as constraints throughout the review; §15 shows how the
+    second one shaped the language-model interface, where it is hardest to keep.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>2 · Context</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s3">
+  <div class="eyebrow">03 · Business value</div>
+  <h1>A value hypothesis, <em>argued and not yet measured</em></h1>
+  <p class="lead">Nothing in this chapter has been measured with a customer. It states what the platform is meant to change, for whom, and at
+    what cost, so that the evidence in later chapters can be read against it.</p>
+  <h2>3.1 Value mechanisms and their evidence status</h2>
+  <table>
+    <tr><th>Mechanism</th><th>Claim</th><th>Evidence in this review</th></tr>
+    <tr><td>Constraint-aware optimization</td><td>Budget scenarios that keep a leader per team and a holder per critical skill, optimal for the stated constraints</td><td><span class="badge b-acc">measured</span> on synthetic orgs (§11–§12)</td></tr>
+    <tr><td>Structural risk made visible</td><td>Network brokers and single knowledge holders identified before a decision</td><td><span class="badge b-pro">partial</span> library computes it; the web app reads a generator flag (§10)</td></tr>
+    <tr><td>Bias checked before acting</td><td>Four-fifths and chi-square on simulated selections</td><td><span class="badge b-acc">implemented</span> on synthetic groups (§14)</td></tr>
+    <tr><td>Uncertainty made explicit</td><td>Forecasts as bands, breach probability per month</td><td><span class="badge b-rej">defective</span> unit mismatch (§13)</td></tr>
+    <tr><td>Earlier retention conversations</td><td>Risk with a stated driver reaches managers in time to act</td><td><span class="badge b-sup">unmeasured</span> heuristic risk only (§10)</td></tr>
+    <tr><td>Auditability</td><td>Every simulation, override and tool call logged</td><td><span class="badge b-acc">implemented</span> (§15–§16)</td></tr>
+  </table>
+  <h2>3.2 Users</h2>
+  <p>Finance directors use the dashboard, forecast and simulation to see where payroll stands and what a target implies. CHROs monitor
+    organizational health and review fairness before a scenario goes forward. HR business partners and line managers use per-person outputs
+    for retention conversations, within their own departments. Legal and compliance teams use the fairness audit and the trail as evidence of
+    process. People analysts run scenarios on behalf of the business; §15 adds a way for managers and analysts to do so from an AI assistant.</p>
+  <h2>3.3 Cost structure</h2>
+  <h3>Licences and infrastructure</h3>
+  <p>The stack is open source (MIT, Apache 2.0, BSD) and runs on one node with Docker Compose: PostgreSQL, a FastAPI backend and an nginx-served
+    React build. There is no per-seat or per-query cost.</p>
+  <h3>Compute</h3>
+  <p>Everything except the first load of a 5,000-person organization answers in under 7 s on a laptop; that first load takes 28 s, of which
+    about half is generating the organization and half is scoring it (§17). Optimization of the large organization takes under 1 s.</p>
+  <h3>The cost that matters</h3>
+  <p>The real costs are organizational: a clean HR data source, an owner for model configuration, managers able to act on a risk signal, and a
+    willingness to change a scenario when the fairness audit flags it. None is a software cost; all are preconditions for value.</p>
+  <h2>3.4 Position</h2>
+  <p>Human-capital suites centre on records, reporting and planning; network-analysis tools centre on collaboration metadata; optimization of
+    retention under a budget with structural constraints is rarely offered by either. EIBO's distinctive combination is optimization, network
+    structure and fairness in one locally deployed, open-source system. Its weakness is equally clear: it has no customer evidence yet.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>3 · Business value</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s4">
+  <div class="eyebrow">04 · Theoretical framework I</div>
+  <h1>The concepts behind <em>impact, structure and departure</em></h1>
+  <h2>4.1 A composite impact score</h2>
+  <p>EIBO's library defines impact as a weighted sum of four min-max-normalized components:
+    <span class="mono">impact = 100 × (0.40·KPI + 0.30·network + 0.20·skills + 0.10·cost)</span>. KPI uses quarterly history with a
+    recency-weighted mean and a least-squares trend; network uses combined centrality; skills combine proficiency with the scarcity of critical
+    skills and how few people hold them; cost is a replacement-cost proxy. Weighted composites are transparent and need no labels, but their
+    weights are a modelling choice rather than an estimate, and their scale depends on how the components spread (§9).</p>
+  <table>
+    <tr><th>Component</th><th class="n">Weight</th><th>Inputs</th><th>Construction</th></tr>
+    <tr><td>KPI</td><td class="n">40 %</td><td>Quarterly KPI scores</td><td>Recency-weighted mean (exponential decay) and least-squares slope</td></tr>
+    <tr><td>Network</td><td class="n">30 %</td><td>Weighted collaboration edges</td><td>Mean of four normalized centralities (§4.2)</td></tr>
+    <tr><td>Skills</td><td class="n">20 %</td><td>Employee-skill matrix, skill catalogue</td><td>Proficiency × market scarcity over critical skills; inverse holder frequency</td></tr>
+    <tr><td>Cost</td><td class="n">10 %</td><td>Salary, seniority, tenure</td><td>Replacement-cost proxy</td></tr>
+  </table>
+  <p class="cap">Table 4.1. The four components. Each is min-max normalized over the organization before weighting.</p>
+  <h2>4.2 Centrality</h2>
+  <p>Four standard measures are combined. Degree counts direct ties. Betweenness, the share of shortest paths passing through a node, captures
+    brokerage between groups (Freeman, 1977); Brandes' algorithm computes it in O(nm) for unweighted graphs (Brandes, 2001), still too slow for
+    thousands of nodes, which is why EIBO estimates it from a sample of pivots above 1,000 nodes (Brandes &amp; Pich, 2007). Eigenvector centrality
+    rewards ties to well-connected people (Bonacich, 1972); PageRank adds damping (Page et al., 1999). Each is normalized and the four are averaged.
+    A "nexus" employee has betweenness of at least 0.70 or combined centrality above the 85th percentile.</p>
+  <h2>4.3 Communities and fragility</h2>
+  <p>Communities are found by greedy modularity maximization below 1,000 nodes (Clauset, Newman &amp; Moore, 2004) and by label propagation above,
+    which runs in near-linear time (Raghavan, Albert &amp; Kumara, 2007). Team fragility is the Gini coefficient of centrality within a team: high
+    values mean a team depends on a few people.</p>
+  <h2>4.4 Attrition risk</h2>
+  <p>Voluntary departure is rare, so classifiers trained on it face heavy class imbalance. The library's trained mode uses XGBoost (Chen &amp;
+    Guestrin, 2016) with SMOTE oversampling (Chawla et al., 2002), Platt scaling so that a score of 0.7 means roughly a 70 % observed rate
+    (Platt, 1999), and SHAP values to attribute each prediction to its drivers (Lundberg &amp; Lee, 2017). It activates only with at least 20
+    labelled records; otherwise a heuristic weights pay position (0.25), KPI trend (0.25), impact (0.20), tenure (0.15) and isolation (0.15).
+    Risk bands are Low (&lt;0.31), Moderate (&lt;0.61), High (&lt;0.81) and Critical.</p>
+  <div class="box gold">
+    <h4>Why calibration matters here</h4>
+    <p>A risk score shown to a manager is read as a probability. An uncalibrated score of 0.8 that corresponds to a 30 % observed rate invites
+      exactly the over-reaction the platform's language rules try to prevent. Calibration is therefore a requirement for the trained model, not a
+      refinement; the heuristic used today is not calibrated, and §10 treats its outputs accordingly.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>4 · Theoretical framework I</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s5">
+  <div class="eyebrow">05 · Theoretical framework II</div>
+  <h1>Optimization, forecasting, monitoring <em>and fairness</em></h1>
+  <h2>5.1 Retention as a constrained knapsack</h2>
+  <p>Choosing whom to keep within a budget is a 0-1 knapsack problem (Kellerer, Pferschy &amp; Pisinger, 2004): binary <i>x<sub>i</sub></i>,
+    value <i>v<sub>i</sub></i>, cost <i>c<sub>i</sub></i>, maximize Σ<i>v<sub>i</sub>x<sub>i</sub></i> subject to Σ<i>c<sub>i</sub>x<sub>i</sub></i> ≤ <i>B</i>.
+    Structural requirements become covering constraints: for each team, Σ<sub>leaders</sub> <i>x<sub>i</sub></i> ≥ 1; for each critical skill,
+    Σ<sub>holders</sub> <i>x<sub>i</sub></i> ≥ 1; overrides fix variables to 1 or 0. EIBO models this in PuLP (Mitchell, O'Sullivan &amp; Dunning,
+    2011) and solves it with the CBC branch-and-cut solver (Forrest &amp; Lougee-Heimer, 2005). Ranking by value per dollar ignores the covering
+    constraints; an integer program either satisfies all of them optimally or proves that none can be satisfied.</p>
+  <h2>5.2 The scale of the objective</h2>
+  <p>A sum objective is sensitive to the spread of <i>v</i>. When values cluster in a narrow band, adding a person almost always adds more than
+    replacing one person with a better one, so the optimum maximizes headcount. Two remedies are standard: an ordinal transform that spreads values
+    evenly (percentile ranks), and a fixed cost per selected item, which makes low-value selections unattractive. §12 applies and measures both.</p>
+  <h2>5.3 Forecasting under uncertainty</h2>
+  <p>Prophet fits trend and seasonality as an additive regression with uncertainty intervals (Taylor &amp; Letham, 2018). Monte Carlo simulation
+    estimates the distribution of an outcome by sampling its random inputs many times (Metropolis &amp; Ulam, 1949); for payroll it yields bands
+    and the probability of exceeding budget. Its output is only meaningful if the simulated quantity and the threshold share units and horizon.</p>
+  <h2>5.4 Anomaly and drift detection</h2>
+  <p>Isolation Forest scores points by how few random splits isolate them (Liu, Ting &amp; Zhou, 2008). CUSUM accumulates deviations from an
+    in-control mean and signals when the sum exceeds a threshold (Page, 1954). Its false-alarm rate is controlled only if the in-control process is
+    stable; on a non-stationary series such as a random walk, the deviation from any fixed baseline grows without bound and CUSUM eventually signals
+    for every series (Montgomery, 2009). §13 shows this happening.</p>
+  <h2>5.5 Fairness tests</h2>
+  <p>The four-fifths rule compares selection rates across groups; a ratio below 0.8 indicates adverse impact. Because small groups make the ratio
+    noisy, a chi-square test of independence is applied alongside it. Counterfactual fairness asks whether a decision would change if a protected
+    attribute were different, holding everything not caused by it fixed (Kusner et al., 2017). A test that only flips the attribute in the input
+    of a model that never reads it is satisfied trivially and says nothing about proxies (Barocas, Hardt &amp; Narayanan, 2023).</p>
+  <div class="box">
+    <h4>Rank correlation as the test of RQ2</h4>
+    <p>If impact merely restates pay, the Spearman correlation between the two approaches 1 (Spearman, 1904). A low correlation does not prove the
+      score measures contribution, but a correlation near 1 proves that it does not. §9 uses it as a necessary, not sufficient, condition.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>5 · Theoretical framework II</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s6">
+  <div class="eyebrow">06 · Methodology</div>
+  <h1>Design science in two phases, <em>with a protocol for the second</em></h1>
+  <h2>6.1 Approach</h2>
+  <p>The project follows design science research (Hevner et al., 2004): an artefact is built to address a problem, evaluated against it, and
+    revised. It ran in two phases. In the first, twenty feature sprints between May and November 2026 built the capabilities one by one. In the
+    second, between 16 November and 22 December 2026, the whole artefact was audited, defects were fixed, and the changes were measured.</p>
+  <h2>6.2 Measurement protocol</h2>
+  <table>
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td>Every random draw is seeded; outputs are deterministic</td><td>A refactor can be verified by diffing the full JSON output for every scenario and size before and after</td></tr>
+    <tr><td>Performance is measured on the 5,000-person organization</td><td>Quadratic loops are invisible on 50 employees</td></tr>
+    <tr><td>Every page is rendered and inspected, in light and dark themes</td><td>Type checks, builds and API tests do not see what a user sees</td></tr>
+    <tr><td>Every headline metric is checked against its physical bounds</td><td>A rate above 100 % or an alert count equal to headcount is a defect, not a result</td></tr>
+    <tr><td>Changes ship with a regression test and pass CI on Python 3.11 and 3.12</td><td>A fixed defect must stay fixed</td></tr>
+    <tr><td>Figures in this review come from one script run on one commit</td><td>Numbers in the English and Spanish editions are the same numbers</td></tr>
+  </table>
+  <h2>6.3 Timeline</h2>
+  <table>
+    <tr><th>Period</th><th>Work</th></tr>
+    <tr><td>May–Nov 2026</td><td>Sprints 1–9 build the Python analytics and a Streamlit prototype; sprint 10 migrates to React + FastAPI; sprints 11–20 add knowledge, mobility, fairness, decision room, resilience, L&amp;D, narratives, health index, public API and pulse monitoring</td></tr>
+    <tr><td>16–20 Nov</td><td>Audit: repository hygiene, input validation, SSRF, performance profiling on the large organization</td></tr>
+    <tr><td>20–25 Nov</td><td>CI with five jobs; dependency pinning; documentation and screenshots; constraint, scoring and objective fixes; MCP server; pull request #17 merged</td></tr>
+    <tr><td>22 Dec</td><td>Measurements for this review</td></tr>
+  </table>
+  <h2>6.4 Size of the artefact</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">24,962</div><div class="l">Python lines · 123 files</div></div>
+    <div class="stat"><div class="v">14,724</div><div class="l">TypeScript lines · 28 files</div></div>
+    <div class="stat"><div class="v">762</div><div class="l">tests · 71.4 % coverage</div></div>
+    <div class="stat"><div class="v">19 <small>/ 19</small></div><div class="l">API routers / UI pages</div></div>
+  </div>
+  <h2>6.5 Delegated decisions</h2>
+  <p>In the second phase an AI coding agent proposed and implemented most changes. Where a change altered what the product does rather than how,
+    the agent laid out options and the owner chose: whether to fix the scoring at its root, and which objective to adopt. The agent's decisions are
+    therefore concentrated in engineering (performance, hardening, CI), the owner's in modelling. This division is recorded because it bears on how
+    much independent judgement the evaluation contains (§19).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>6 · Methodology</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s7">
+  <div class="eyebrow">07 · Architecture</div>
+  <h1>Two analytics tiers and <em>one request path</em></h1>
+  <p class="lead">The most consequential architectural fact about EIBO is not a component but a split: the methods the project describes live in
+    a tested library, and for most of its history the running application did not call them.</p>
+  <div class="flow">
+    <div class="st"><b>React SPA</b>19 pages, lazy-loaded; Zustand store</div><div class="ar">→</div>
+    <div class="st"><b>FastAPI</b>19 routers; Pydantic validation</div><div class="ar">→</div>
+    <div class="st g"><b>Services</b>14 modules; one per capability</div><div class="ar">→</div>
+    <div class="st gr"><b>Scoring</b>shared impact model</div><div class="ar">→</div>
+    <div class="st"><b>Library</b>models, optimization, forecasting</div>
+  </div>
+  <p class="cap">Figure 7.1. The request path. External systems reach the same services through the public API v1; language-model clients
+    through the MCP server (§15), which calls the services in-process.</p>
+  <h2>7.1 Components</h2>
+  <table>
+    <tr><th>Component</th><th>Role</th></tr>
+    <tr><td>Frontend (<span class="mono">frontend/</span>)</td><td>React 18 and TypeScript; hand-written SVG charts; design tokens with light and dark themes; one bundle per page</td></tr>
+    <tr><td>API (<span class="mono">backend/routers</span>)</td><td>Thin routers: validate, call a service, map errors to 400/404/422</td></tr>
+    <tr><td>Services (<span class="mono">backend/services</span>)</td><td>Pure functions from a cached organization to JSON-ready dictionaries</td></tr>
+    <tr><td>Library (<span class="mono">models/</span>, <span class="mono">optimization_engine/</span>, <span class="mono">forecasting/</span>)</td><td>Impact scorer, attrition predictor, network analysis, constrained ILP with Pareto and sensitivity sweeps, Prophet and Monte Carlo</td></tr>
+    <tr><td>Enterprise modules</td><td>Six-tier RBAC, append-only audit log, notifications, workflow engine, HRIS connectors</td></tr>
+    <tr><td>Public API and SDKs</td><td>Bearer keys stored as SHA-256 hashes, token-bucket rate limits, salary masking by scope; Python and JS clients; four web components</td></tr>
+    <tr><td>MCP server (<span class="mono">mcp_server/</span>)</td><td>13 read-only tools for language-model clients (§15)</td></tr>
+  </table>
+  <h2>7.2 The two tiers</h2>
+  <p>Each sprint added a service and needed scores at once. Instead of calling the library, each service computed a quick heuristic, and the
+    heuristic was copied: by the audit there were eight copies, in six services, the dashboard and the public API. The library's impact model,
+    attrition model and constrained ILP were tested but unused by the application, and two simulation controls passed flags that no code read.
+    Tests passed throughout, because the library was tested directly and the services only through smoke tests.</p>
+  <div class="box gold">
+    <h4>State after the audit</h4>
+    <p>Impact scoring now runs through one module (<span class="mono">backend/services/scoring.py</span>) that calls the library model once per
+      organization and caches it, so every page, the API and the MCP server report the same score for the same person. The web optimizer enforces
+      the coverage constraints. Attrition risk is still the heuristic, deliberately left unchanged (§10).</p>
+  </div>
+  <h2>7.3 Deployment</h2>
+  <p>Docker Compose starts PostgreSQL, the backend and an nginx container that serves the frontend and proxies <span class="mono">/api</span>;
+    health checks order the start-up. CI builds both images on every push to the main branch.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>7 · Architecture</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s8">
+  <div class="eyebrow">08 · Data</div>
+  <h1>Synthetic organizations, <em>deterministic by design</em></h1>
+  <p class="lead">Every result in this review comes from generated organizations. That is a limitation for external validity (§19) and an asset
+    for engineering: a generator can plant the structures the analytics are meant to find.</p>
+  <h2>8.1 The generator</h2>
+  <p>The demo generator produces a complete organization: employees with roles, seniority, teams, salaries and hire dates; quarterly KPI history;
+    a skills catalogue with criticality and market scarcity; an employee-skill matrix; and a weighted collaboration network. Some employees are
+    designated as network brokers so that structural analytics have something to find.</p>
+  <table>
+    <tr><th>Scenario</th><th>Story</th><th class="n">Small</th><th class="n">Medium</th><th class="n">Large</th></tr>
+    <tr><td>A</td><td>Growing company</td><td class="n">50</td><td class="n">500</td><td class="n">5,000</td></tr>
+    <tr><td>B</td><td>Restructuring</td><td class="n">50</td><td class="n">500</td><td class="n">5,000</td></tr>
+    <tr><td>C</td><td>Merger integration</td><td class="n">51</td><td class="n">500</td><td class="n">5,000</td></tr>
+  </table>
+  <p class="cap">Table 8.1. Employees per organization. The small Scenario A organization has 7 teams, 28 skills (12 critical), 518 performance
+    records and 298 collaboration edges; the large one has 500 teams and 25,837 edges.</p>
+  <h2>8.2 Determinism</h2>
+  <p>The generator and every service draw from seeded generators, so a scenario and size always produce byte-identical output. This property
+    carried the audit: each performance refactor in §17 was accepted only after the full output of every scenario and size matched before and after,
+    and the scoring change in §9 was accepted only after 48 comparisons showed that attrition risk, KPI and top skill were untouched.</p>
+  <h2>8.3 Where state lives</h2>
+  <table>
+    <tr><th>State</th><th>Store</th><th>Durability</th></tr>
+    <tr><td>Generated organizations</td><td>In-process cache, at most 9</td><td>Regenerated deterministically on restart</td></tr>
+    <tr><td>Impact scores</td><td>Per-organization cache in the scoring module</td><td>Recomputed on restart</td></tr>
+    <tr><td>API keys, webhooks</td><td>In-process</td><td>Lost on restart (demo design)</td></tr>
+    <tr><td>Decision Room sessions</td><td>JSON file</td><td>Persisted</td></tr>
+    <tr><td>Audit events</td><td>JSON lines plus a 5,000-event ring buffer</td><td>Persisted, append-only</td></tr>
+  </table>
+  <h2>8.4 The pipeline for real data</h2>
+  <p>A bronze–silver–gold ingestion pipeline (raw, cleansed, aggregated) with validators and a PostgreSQL schema exists, but no page reads from it:
+    most endpoints answer a request for live data with "501 Not Implemented". The distance between the demo and a deployment is therefore not only
+    a matter of loading data; it includes wiring the pipeline to the services, which the review counts as engineering debt (§19).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>8 · Data</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s9">
+  <div class="eyebrow">09 · Impact scoring</div>
+  <h1>From eight copies of a pay proxy <em>to one model</em></h1>
+  <p class="lead">Before the audit, every surface computed impact as <span class="mono">70 · salary percentile + 15 · nexus + noise</span>. A score
+    meant to reveal value that pay does not show was, in effect, pay.</p>
+  <h2>9.1 The change</h2>
+  <p>A shared module now builds each organization's collaboration graph, computes centrality, runs the library's four-component model once and
+    caches the result; the eight call sites use it. The random draw the old formula consumed is still made, so the attrition values computed after
+    it are unchanged. A test asserts that the dashboard, the services and the public API report identical scores for every employee.</p>
+  <table>
+    <tr><th>Organization</th><th class="n">n</th><th class="n">ρ with salary, before</th><th class="n">ρ with salary, after</th><th class="n">Range after</th><th class="n">Leaders' mean</th></tr>
+    <tr><td>A · small</td><td class="n">50</td><td class="n">0.990</td><td class="n">0.699</td><td class="n">28.6–69.4</td><td class="n">58.0</td></tr>
+    <tr><td>A · medium</td><td class="n">500</td><td class="n">0.983</td><td class="n">0.701</td><td class="n">27.5–72.1</td><td class="n">55.9</td></tr>
+    <tr><td>B · small</td><td class="n">50</td><td class="n">0.989</td><td class="n">0.608</td><td class="n">34.2–75.8</td><td class="n">62.3</td></tr>
+    <tr><td>B · medium</td><td class="n">500</td><td class="n">0.989</td><td class="n">0.737</td><td class="n">28.5–72.6</td><td class="n">56.0</td></tr>
+    <tr><td>C · small</td><td class="n">51</td><td class="n">0.990</td><td class="n">0.771</td><td class="n">29.3–69.5</td><td class="n">59.3</td></tr>
+    <tr><td>C · medium</td><td class="n">500</td><td class="n">0.985</td><td class="n">0.654</td><td class="n">27.4–71.2</td><td class="n">55.0</td></tr>
+  </table>
+  <p class="cap">Table 9.1. Spearman correlation between impact and salary. "Before" recomputes the old formula without its noise term.</p>
+  <h2>9.2 What the correlation says</h2>
+  <p>The fall from about 0.99 to 0.61–0.77 satisfies the necessary condition of §5: impact no longer restates pay. The remaining correlation has an
+    identifiable source: the generator gives senior people better KPI histories, more central positions and rarer skills, and only 10 % of the score
+    is the cost component. Whether that pattern holds in a real organization is unknown, so the residual 0.7 is neither a virtue nor a defect yet.</p>
+  <h2>9.3 A compressed scale, and its consequences</h2>
+  <p>The new scores cluster: across the six organizations the 10th–90th percentile band spans only about 18–20 points around a mean of 46–50.
+    Three consumers assumed a 0–100 spread and broke silently. Colour bands at fixed cut-offs (≥75 green) coloured almost nobody; a histogram with
+    fixed brackets put nearly everyone in one bar; and a resilience scenario that selected people with impact ≥65 picked three instead of eight.
+    All three now work on the organization's own distribution: percentile bands, quintile brackets and the top-10 % impact band.</p>
+  <h2>9.4 The library had to become fast enough to use</h2>
+  <p>Calling the library for real exposed two costs that tests on small graphs never met. Exact betweenness on the 5,000-node graph took 264 s; it is
+    now estimated from 200 seeded pivots above 1,000 nodes and takes 9 s (on the 500-node graph, 100 pivots keep a Spearman correlation of 0.91 with
+    the exact values). A skill-feature loop recounted all employees on every iteration and took 11.5 s; vectorized, it takes 0.16 s with
+    bit-identical output.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>9 · Impact scoring</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s10">
+  <div class="eyebrow">10 · Attrition and network</div>
+  <h1>What is live, <em>and what is still library</em></h1>
+  <p class="lead">The scoring change moved one model into the application. Two others remain in the library, and the review says so plainly because
+    the interface does not distinguish them.</p>
+  <h2>10.1 Attrition risk in the application</h2>
+  <p>Every page that shows retention risk uses <span class="mono">risk = clip(0.6 · (1 − salary percentile) + U(0, 0.4) − 0.15 · nexus, 0.01, 0.99)</span>.
+    It encodes one documented driver of turnover, pay below peers, plus noise, and a discount for network brokers. The Predictive page shows a "top
+    driver" text for each person, but that text is assigned, not computed from attributions. The trained model of §4.4 (XGBoost, SMOTE, Platt scaling,
+    SHAP) exists and is tested but needs labelled departures that a synthetic organization does not have.</p>
+  <div class="box red">
+    <h4>Reading attrition outputs today</h4>
+    <p>Risk bands and drivers shown in the application are illustrative. They should not be read as calibrated probabilities, and the platform's
+      language rules (a risk is a retention opportunity, never a verdict) matter more while the score is a heuristic. The change to the trained model
+      was left out of the scoring work on purpose, so that one change moved at a time.</p>
+  </div>
+  <h2>10.2 The network in the application</h2>
+  <p>The impact score now uses real centrality computed on the collaboration graph (§9). The "nexus" flag that pages display, however, is still the
+    generator's designation, not the library's detection rule (betweenness ≥0.70 or combined centrality above the 85th percentile). On synthetic
+    data the two overlap by construction; on real data only the detection rule would exist, so the services will need to switch to it.</p>
+  <h2>10.3 Status of the library models</h2>
+  <table>
+    <tr><th>Model</th><th>Library</th><th>Application</th></tr>
+    <tr><td>Impact score</td><td>Four components; optional Random Forest</td><td><span class="badge b-acc">live</span> via the shared module</td></tr>
+    <tr><td>Attrition risk</td><td>Heuristic; XGBoost + SMOTE + Platt + SHAP with labels</td><td><span class="badge b-pro">heuristic</span> salary-based</td></tr>
+    <tr><td>Centrality</td><td>Degree, betweenness, eigenvector, PageRank</td><td><span class="badge b-acc">live</span> inside impact</td></tr>
+    <tr><td>Nexus detection</td><td>Threshold rule on centrality</td><td><span class="badge b-pro">generator flag</span></td></tr>
+    <tr><td>Communities, fragility</td><td>Greedy modularity / label propagation; Gini</td><td><span class="badge b-sup">library only</span></td></tr>
+    <tr><td>Constrained ILP</td><td>Budget, leaders, skills, succession depth, team size</td><td><span class="badge b-acc">live</span> budget, leaders, skills (§11)</td></tr>
+    <tr><td>Pareto and sensitivity</td><td>15 budget fractions; ±5/10/20 %</td><td><span class="badge b-sup">library only</span></td></tr>
+  </table>
+  <p class="cap">Table 10.1. Models by tier. "Library only" means implemented and unit-tested but not reachable from the application.</p>
+  <h2>10.4 Explainability</h2>
+  <p>The project requires every score to be explainable. In the library's random-forest impact mode, attributions are importance-weighted feature
+    values, an approximation of SHAP rather than SHAP; true SHAP values exist only in the trained attrition mode. In the application, explanation rests
+    on the formulas themselves, which are short and documented in the methodology resource that the MCP server exposes (§15).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>10 · Attrition and network</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s11">
+  <div class="eyebrow">11 · Optimization I</div>
+  <h1>Constraints that the interface <em>promised</em></h1>
+  <p class="lead">The Simulation page offered two checkboxes, "Leadership coverage" and "Critical skills coverage". The API accepted both flags and
+    no code read them.</p>
+  <h2>11.1 Formulation as built</h2>
+  <p>For the candidates left after exclusions, the web optimizer solves the program of §5.1 with three groups of covering constraints, each optional:
+    one leader (lead, director or executive) per team that has one available; one holder per critical skill that has one available; and the human
+    overrides. Groups with no candidate are dropped rather than made infeasible: a team with no leader cannot be required to keep one. CBC runs with
+    an 8 s limit; without PuLP a greedy fallback first covers every group with its cheapest member and then fills the budget.</p>
+  <h2>11.2 What enforcement changes</h2>
+  <table>
+    <tr><th>Organization</th><th class="n">Budget</th><th class="n">Teams with a leader<br>off → on</th><th class="n">Critical skills<br>off → on</th><th class="n">People<br>changed</th><th class="n">Raw impact<br>off → on</th></tr>
+    <tr><td>A · small</td><td class="n">50 %</td><td class="n">1/3 → 3/3</td><td class="n">6/7 → 7/7</td><td class="n">7</td><td class="n">1,078 → 1,024</td></tr>
+    <tr><td>A · small</td><td class="n">80 %</td><td class="n">2/3 → 3/3</td><td class="n">7/7 → 7/7</td><td class="n">3</td><td class="n">1,659 → 1,615</td></tr>
+    <tr><td>B · small</td><td class="n">50 %</td><td class="n">3/4 → 4/4</td><td class="n">4/4 → 4/4</td><td class="n">5</td><td class="n">1,323 → 1,281</td></tr>
+    <tr><td>A · medium</td><td class="n">50 %</td><td class="n">27/42 → 42/42</td><td class="n">7/7 → 7/7</td><td class="n">42</td><td class="n">10,883 → 10,380</td></tr>
+    <tr><td>A · medium</td><td class="n">80 %</td><td class="n">39/42 → 42/42</td><td class="n">7/7 → 7/7</td><td class="n">9</td><td class="n">16,114 → 15,990</td></tr>
+  </table>
+  <p class="cap">Table 11.1. Coverage without and with the constraints, under the production objective of §12 (headcount cost 10).</p>
+  <p>Coverage is the price of function: in the medium organization at half the budget, enforcing leadership keeps a leader in 15 more teams at a
+    cost of 4.6 % of raw impact. Leadership binds far more often than skills, because critical-skill holders are numerous in the generated data while
+    leaders are few and expensive.</p>
+  <h2>11.3 Making the effect visible</h2>
+  <p>When the optimal plan already satisfies a constraint, enforcing it changes nothing, and a checkbox that changes nothing looks broken. The response
+    therefore reports coverage for both groups whether or not they are enforced, and the page shows it above the results ("3/3 teams keep a leader ·
+    enforced"), naming any critical skill a plan gives up.</p>
+  <h2>11.4 Infeasibility with a reason</h2>
+  <p>A budget too small for the constraints used to return a generic failure. The service now re-solves with each enabled constraint removed in turn
+    and names the one that conflicts ("The budget cannot cover leadership coverage. Increase the budget or relax leadership coverage."), or reports that
+    the force-retained people alone exceed the budget. Ten unit tests cover the toggles, the greedy fallback and both diagnoses.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>11 · Optimization I</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s12">
+  <div class="eyebrow">12 · Optimization II</div>
+  <h1>An objective that stopped <em>rewarding headcount</em></h1>
+  <p class="lead">With pay-independent scores bunched between about 25 and 75, maximizing their sum meant keeping as many people as the budget
+    allowed, and letting expensive high-impact people go.</p>
+  <h2>12.1 The defect</h2>
+  <p>At 80 % of spend on the small Scenario A organization, the raw-sum objective kept 36 people but only 5 of the 10 in the top impact quintile;
+    the mean impact percentile of those kept, 50, was the organization's own. The old heuristic had the opposite flaw: with impact proportional to pay,
+    value per dollar was flat. Neither objective expressed what a leader means by "keep the people who matter most".</p>
+  <h2>12.2 The new objective</h2>
+  <p>The owner chose both remedies of §5.2: maximize Σ(<i>pct<sub>i</sub></i> − λ)·<i>x<sub>i</sub></i>, where <i>pct<sub>i</sub></i> is the impact
+    percentile in the organization and λ a fixed cost per person kept, in percentile points (default 10, adjustable from 0 to 50 on the page). Anyone
+    ranked below λ subtracts from the objective and is kept only if a constraint or an override requires it, so a plan can leave budget unused on
+    purpose; the page then says so. The response still reports the raw impact sum, the figure a business reads.</p>
+  <table>
+    <tr><th>Organization</th><th class="n">Budget</th><th class="n">Kept<br>raw → rank</th><th class="n">Top quintile kept<br>raw → rank</th><th class="n">Mean percentile kept<br>raw → rank</th></tr>
+    <tr><td>A · small</td><td class="n">65 %</td><td class="n">31 → 24</td><td class="n">3/10 → 9/10</td><td class="n">45.2 → 73.1</td></tr>
+    <tr><td>A · small</td><td class="n">80 %</td><td class="n">36 → 29</td><td class="n">5/10 → 10/10</td><td class="n">50.2 → 71.4</td></tr>
+    <tr><td>A · small</td><td class="n">95 %</td><td class="n">41 → 36</td><td class="n">7/10 → 10/10</td><td class="n">52.5 → 64.8</td></tr>
+    <tr><td>B · small</td><td class="n">80 %</td><td class="n">42 → 37</td><td class="n">8/9 → 9/9</td><td class="n">49.9 → 63.8</td></tr>
+    <tr><td>C · small</td><td class="n">80 %</td><td class="n">39 → 32</td><td class="n">8/11 → 11/11</td><td class="n">50.1 → 68.4</td></tr>
+    <tr><td>A · medium</td><td class="n">80 %</td><td class="n">396 → 316</td><td class="n">66/100 → 97/100</td><td class="n">47.6 → 67.0</td></tr>
+  </table>
+  <p class="cap">Table 12.1. Raw-sum objective versus rank objective with λ = 10, both with leadership and skills coverage on.</p>
+  <h2>12.3 The headcount cost</h2>
+  <div class="bar"><div class="lab">λ = 0 · 45 kept</div><div class="track"><div class="fill" style="width:99.1%;background:var(--primary)">99.1 % of budget used</div></div></div>
+  <div class="bar"><div class="lab">λ = 10 · 45 kept</div><div class="track"><div class="fill" style="width:99.1%;background:var(--primary)">99.1 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 20 · 40 kept</div><div class="track"><div class="fill" style="width:90.3%;background:var(--primary-60)">90.3 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 30 · 35 kept</div><div class="track"><div class="fill" style="width:81.6%;background:var(--gold)">81.6 %</div></div></div>
+  <div class="bar"><div class="lab">λ = 40 · 30 kept</div><div class="track"><div class="fill" style="width:72.0%;background:var(--orange)">72.0 %</div></div></div>
+  <p class="cap">Figure 12.1. Scenario B, small, at 95 % of spend without constraints: people kept and budget used as λ rises.</p>
+  <p>The default of 10 tightens selection without leaving budget idle in any measured case; from 20 upward plans deliberately spend less. That is a
+    policy choice, which is why λ is a visible control rather than a constant. Eight tests fix the behaviour, including that overrides beat λ.</p>
+  <div class="box">
+    <h4>Why percentiles and not standardized scores</h4>
+    <p>A z-score would spread the values but keep their shape, including the long tails a composite score can have, so one outlier could dominate a
+      plan. Percentiles are uniform by construction and invariant to any monotone change of the score, so the objective depends only on the order the
+      model produces, which is the part of the score most likely to survive recalibration on real data.</p>
+  </div>
+  <h2>12.4 A race the API could not show</h2>
+  <p>Testing the new slider in a browser exposed an older defect: moving the budget slider scheduled a delayed run that captured the settings of that
+    moment and could overwrite a newer result. The API returned the right plan; the page showed the stale one. The fix reads the latest settings at
+    fire time, cancels pending runs and discards out-of-order responses.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>12 · Optimization II</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s13">
+  <div class="eyebrow">13 · Forecasting and monitoring</div>
+  <h1>Two results <em>that cannot be right</em></h1>
+  <p class="lead">Both defects in this chapter are open. They are reported in full because a review that showed only what was fixed would
+    overstate the platform.</p>
+  <h2>13.1 Budget forecast</h2>
+  <p>The forecaster fits Prophet when it is installed and falls back to linear extrapolation otherwise, so the page always renders; the measurement
+    environment ran the fallback. That design is sound. The output of the Monte Carlo stress test that sits beside it is not.</p>
+  <h2>13.2 Monte Carlo: a unit mismatch</h2>
+  <table>
+    <tr><th>Quantity (Scenario A, small)</th><th class="n">Value</th></tr>
+    <tr><td>Annual budget</td><td class="n">4,460,000</td></tr>
+    <tr><td>Monthly budget line used as the threshold</td><td class="n">371,667</td></tr>
+    <tr><td>Simulated median for the first month</td><td class="n">5,810,830</td></tr>
+    <tr><td>Probability of overspending in some month</td><td class="n">1.00</td></tr>
+  </table>
+  <p>The simulated trajectories are on an annual scale and the threshold on a monthly one, so every month of every run "exceeds" the budget and the
+    page reports a 100 % breach probability in every scenario. The defect survived twenty sprints because the figure is plausible-looking to a reader
+    who does not check units, and no test asserted that the threshold and the trajectory share a scale. The MCP server does not expose this tool
+    until the defect is fixed.</p>
+  <h2>13.3 Pulse monitoring: CUSUM fires for everyone</h2>
+  <table>
+    <tr><th>Organization</th><th class="n">Monitored</th><th class="n">Isolation Forest anomalies</th><th class="n">CUSUM alerts</th></tr>
+    <tr><td>A · small</td><td class="n">50</td><td class="n">7</td><td class="n">50</td></tr>
+    <tr><td>B · small</td><td class="n">50</td><td class="n">4</td><td class="n">50</td></tr>
+    <tr><td>A · medium</td><td class="n">500</td><td class="n">23</td><td class="n">500</td></tr>
+  </table>
+  <p>The page monitors six metadata signals per employee over 90 days and flags anomalies with Isolation Forest (contamination 10 %) and drift with
+    CUSUM against a 70-day baseline. Isolation Forest behaves as specified. CUSUM signals for every employee because the synthetic signals are
+    generated as a cumulative random walk: as §5.4 predicts, a non-stationary series drifts away from any fixed baseline, and the detector's
+    false-alarm rate is no longer controlled. An alert that fires for everyone carries no information.</p>
+  <div class="box">
+    <h4>Where the fault lies</h4>
+    <p>The detector is implemented correctly; the data violates its assumption. The repair belongs to the generator (mean-reverting noise around each
+      person's level, with drift injected only where intended) followed by recalibration of the thresholds. Real metadata would need the same check:
+      a stationarity test before CUSUM is applied to any signal.</p>
+  </div>
+  <h2>13.4 What the chapter shows about method</h2>
+  <p>Both numbers were visible on screen for months. Each was found by the protocol rule that headline metrics must respect their bounds: a breach
+    probability of exactly 1 in every scenario, and an alert count equal to headcount, are not results but symptoms.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Forecasting and monitoring</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s14">
+  <div class="eyebrow">14 · Fairness, pay, resilience, health, learning</div>
+  <h1>Five capabilities, <em>each with one lesson</em></h1>
+  <h2>14.1 Fairness audit</h2>
+  <p>On the small Scenario A organization the audit tests three synthetic protected dimensions (gender, age bracket, an ethnicity proxy) against two
+    model outputs and against simulated selections. It reports four four-fifths flags on model outputs and three on simulated selections, so the
+    overall check fails, which is the point: a flag prompts investigation before a scenario goes forward. Its counterfactual test, by contrast, always
+    passes, because neither score reads a protected attribute; flipping one cannot change anything. As §5.5 notes, that test cannot detect proxy bias,
+    for example through pay, which is the more realistic risk. The four-fifths and chi-square tests on outcomes are the informative part.</p>
+  <h2>14.2 Pay equity</h2>
+  <p>Comparing raw group medians conflates unexplained gaps with differences in seniority. The service regresses salary on seniority and compares
+    groups on the residuals; in the Sales department, for example, a 27.9 % raw gap becomes 14.4 % adjusted, with p = 0.47, not significant at this
+    sample size. The page reports both, which is the defensible form of the analysis.</p>
+  <h2>14.3 Resilience stress testing</h2>
+  <p>A disruption removes a set of people; pressure then propagates (+0.28 to colleagues of a departing broker, +0.22 to those below a departing
+    leader) and anyone whose risk plus pressure exceeds 0.75 departs in the next round, for up to three rounds. The small organization scores 71.7
+    (grade B). Profiling on the large organization found the simulation updating the whole frame once per departed person; aggregating per department
+    cut the page from 27 s to 1.3 s with identical output.</p>
+  <h2>14.4 Organizational Health Index</h2>
+  <table>
+    <tr><th>Sub-index</th><th class="n">Weight</th><th class="n">A · small</th></tr>
+    <tr><td>Financial health</td><td class="n">20 %</td><td class="n">91.6</td></tr>
+    <tr><td>Talent risk</td><td class="n">20 %</td><td class="n">74.1</td></tr>
+    <tr><td>Knowledge resilience</td><td class="n">20 %</td><td class="n">67.8</td></tr>
+    <tr><td>Leadership pipeline</td><td class="n">15 %</td><td class="n">75.8</td></tr>
+    <tr><td>Compensation equity</td><td class="n">15 %</td><td class="n">85.9</td></tr>
+    <tr><td>Collaboration density</td><td class="n">10 %</td><td class="n">59.1</td></tr>
+    <tr><td><b>Composite</b></td><td class="n"></td><td class="n"><b>76.9 · B</b></td></tr>
+  </table>
+  <p>The same per-row filtering pattern made this page take 12 s on the large organization; precomputing group sizes once brought it to 0.4 s.</p>
+  <h2>14.5 Learning and development</h2>
+  <p>An integer program allocates training under an L&amp;D budget. Its headline "attrition reduction" summed per-assignment reductions across about
+    100 assignments and was displayed as 1,049 %. It is now the mean reduction per trained employee, capped at each person's current risk (20.6 % in the
+    same case), with a test that the value lies in [0, 1]. The neighbouring "average impact gain" label described a total and was corrected.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>14 · Fairness, pay, resilience, health, learning</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page tight" id="s15">
+  <div class="eyebrow">15 · Interfaces</div>
+  <h1>Nineteen pages for people, <em>thirteen tools for language models</em></h1>
+  <div class="cols">
+    <div class="fig"><img class="shot" src="../images/screenshots/dashboard.png" alt="Executive dashboard"><p class="cap" style="margin-top:3px">Figure 15.1. Executive dashboard, Scenario A.</p></div>
+    <div class="fig"><img class="shot" src="../images/screenshots/simulation.png" alt="Optimization simulator"><p class="cap" style="margin-top:3px">Figure 15.2. Simulator with coverage strip and headcount cost.</p></div>
+  </div>
+  <h2>15.1 The web interface</h2>
+  <p>Nineteen pages cover analytics, workforce, strategy, engagement and operations. Each loads as its own bundle, which cut the initial download from
+    607 kB to 243 kB. Rendering every page found that three (L&amp;D, health index, narratives) had been written for a dark background: in the default
+    light theme their text was almost invisible, and two of the tokens they used did not exist. Unknown CSS variables fail silently, so no build or test
+    reported it. A theme-aware ink token fixed all three.</p>
+  <div class="cols">
+    <div class="fig"><img class="shot" src="../images/screenshots/pulse.png" alt="Pulse monitoring"><p class="cap" style="margin-top:3px">Figure 15.3. Pulse monitoring: 50 CUSUM alerts for 50 people (§13.3).</p></div>
+    <div class="fig"><img class="shot" src="../images/screenshots/learning-development.png" alt="L&amp;D optimizer"><p class="cap" style="margin-top:3px">Figure 15.4. L&amp;D optimizer after the theme and metric fixes.</p></div>
+  </div>
+  <h2>15.2 Narratives from a local model</h2>
+  <p>Explanations come from a model served locally through Ollama; names become a role and an anonymous identifier before any prompt, and a
+    deterministic template answers when the model is unavailable.</p>
+  <h2>15.3 An MCP server for managers and analysts</h2>
+  <table>
+    <tr><th>Property</th><th>Design</th></tr>
+    <tr><td>Surface</td><td>13 read-only tools (overview, employees, profile, retention risks, simulation and comparison, health, knowledge, succession, resilience, fairness, pay equity, identity), 2 resources (methodology, language), 3 guided prompts</td></tr>
+    <tr><td>Access</td><td>The platform's RBAC: department scope, salary exact, banded or hidden by role; overrides need manager rights</td></tr>
+    <tr><td>Privacy</td><td>Names redacted to "role #ID" by default, including names inside other results; sharing requires an explicit setting</td></tr>
+    <tr><td>Governance</td><td>Every call written to the audit trail; simulations under their own category</td></tr>
+    <tr><td>Transports</td><td>stdio by default; Streamable HTTP bound to localhost with a mandatory bearer token compared in constant time</td></tr>
+  </table>
+  <p>The language-model client is the hardest place to keep the principle that employee data stays inside the organization, because the model receiving
+    tool results may be hosted elsewhere. Redaction by default and role-based scoping are the response; 29 tests cover them, including an end-to-end run
+    over stdio.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>15 · Interfaces</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s16">
+  <div class="eyebrow">16 · Security and engineering</div>
+  <h1>Hardening, CI and <em>the supply chain</em></h1>
+  <h2>16.1 Defects of a demo that would ship</h2>
+  <table>
+    <tr><th>Found</th><th>Change</th></tr>
+    <tr><td>Webhook URLs accepted any scheme and host, including cloud metadata addresses</td><td>http(s) only; host must resolve to a public address; redirects not followed</td></tr>
+    <tr><td>API-key lookup compared hashes in variable time</td><td>Constant-time comparison; empty keys rejected</td></tr>
+    <tr><td>Invalid scenario or size reached services and returned 500</td><td>One shared validated type; 422 at the edge</td></tr>
+    <tr><td>Negative <span class="mono">limit</span> on the public API returned nearly everything</td><td>Bounded 1–500</td></tr>
+    <tr><td>Sanitizers turned "nan" into the maximum budget</td><td>Non-finite values rejected</td></tr>
+    <tr><td><span class="mono">node_modules</span> (≈2,500 files) committed; no <span class="mono">.dockerignore</span>, so images copied <span class="mono">.env</span></td><td>Untracked and ignored; ignore files for both images</td></tr>
+  </table>
+  <p><b>Open:</b> the administration, API-key and webhook management endpoints have no authentication. The six-tier RBAC model is implemented and
+    tested, and now enforced in the MCP server, but not at the web API's HTTP layer.</p>
+  <h2>16.2 Continuous integration</h2>
+  <div class="flow">
+    <div class="st"><b>Lint</b>ruff, pinned</div><div class="ar">·</div>
+    <div class="st"><b>Tests</b>Python 3.11 and 3.12; coverage ≥ 55 %</div><div class="ar">·</div>
+    <div class="st"><b>Frontend</b>type check and build</div><div class="ar">·</div>
+    <div class="st g"><b>Security</b>bandit, pip-audit, npm audit</div><div class="ar">→</div>
+    <div class="st gr"><b>Docker</b>both images, after the others pass</div>
+  </div>
+  <h2>16.3 Three supply-chain lessons</h2>
+  <p><b>Upper bounds.</b> Requirements used open ranges. PuLP 4.0 requires Python 3.12, removed the bundled CBC solver and changed its API, so the same
+    file installed PuLP 3 on Python 3.11 and PuLP 4 on 3.12, where test collection failed. PuLP is now capped below 4; a multi-version matrix exposed what
+    one version hid.</p>
+  <p><b>Automated updates that break by design.</b> Dependabot raised floors to releases requiring Python 3.12 (numpy, networkx) and proposed npm major
+    versions that break the build. It now raises a floor only when necessary and ignores majors that need code migrations.</p>
+  <p><b>Transitive changes.</b> Installing the MCP SDK pulled a Starlette release that the installed FastAPI could not run with; the floor is now
+    FastAPI 0.135, the first to accept it. Each lesson is the same: an unpinned dependency is a bet that no future release breaks you.</p>
+  <h2>16.4 Language as a requirement</h2>
+  <p>The project forbids "terminate", "fire" and "cut" in any output: people outside a plan are "not retained in simulation". The MCP server ships the
+    rule as a resource for the model to read, and a test asserts that simulation output contains none of the banned words.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>16 · Security and engineering</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s17">
+  <div class="eyebrow">17 · Evaluation</div>
+  <h1>Tests, performance, <em>and what they establish</em></h1>
+  <h2>17.1 The test suites</h2>
+  <table>
+    <tr><th>Suite</th><th class="n">Tests</th><th>What it proves</th></tr>
+    <tr><td>Unit</td><td class="n">585</td><td>Each module in isolation: generator invariants, score bounds, ILP feasibility and constraint satisfaction, objective behaviour, RBAC, MCP scoping and redaction</td></tr>
+    <tr><td>Security</td><td class="n">121</td><td>Permission boundaries, injection patterns, secrets validation, SSRF guard, input bounds, bounded L&amp;D metric</td></tr>
+    <tr><td>Integration</td><td class="n">36</td><td>Generate → score → optimize → forecast on every scenario</td></tr>
+    <tr><td>Performance</td><td class="n">20</td><td>Time budgets on the small organization (≤ 5 s per stage, ≤ 10 s for the ILP)</td></tr>
+    <tr><td><b>Total</b></td><td class="n"><b>762</b></td><td>760 passed, 2 skipped; line-and-branch coverage 71.4 % (CI floor 55 %)</td></tr>
+  </table>
+  <h2>17.2 Performance on the 5,000-person organization</h2>
+  <table>
+    <tr><th>Operation</th><th class="n">Before</th><th class="n">After</th><th>Cause</th></tr>
+    <tr><td>Betweenness centrality</td><td class="n">264 s</td><td class="n">9 s</td><td>Exact O(nm) → 200 sampled pivots</td></tr>
+    <tr><td>Resilience page</td><td class="n">27 s</td><td class="n">1.3 s</td><td>Per-row filter in a loop → one group-by</td></tr>
+    <tr><td>Health index page</td><td class="n">12 s</td><td class="n">0.4 s</td><td>Same pattern in the leadership sub-index</td></tr>
+    <tr><td>Skill features</td><td class="n">11.5 s</td><td class="n">0.16 s</td><td>Count recomputed per iteration → vectorized</td></tr>
+    <tr><td>Narrative page, repeat calls</td><td class="n">4 s</td><td class="n">0.01 s</td><td>Model availability cached 30 s</td></tr>
+    <tr><td>Mobility page</td><td class="n">error 500</td><td class="n">6.6 s</td><td><span class="mono">dict(groupby)</span> raised; still the slowest page</td></tr>
+    <tr><td>Initial web bundle</td><td class="n">607 kB</td><td class="n">243 kB</td><td>One bundle per page</td></tr>
+  </table>
+  <p class="cap">Table 17.1. Every "after" output was diffed against "before" on all scenarios and sizes and found identical, except the mobility page, which
+    had none. The first request for the large organization takes 28 s (generation and scoring), then 0.2 s; the large ILP solves in 0.7 s.</p>
+  <h2>17.3 What the evidence establishes</h2>
+  <p>It establishes that the optimizer enforces what it claims and behaves as designed when its parameters change (§11–§12); that every surface reports
+    the same impact score and that impact no longer restates pay (§9); that role scoping and redaction hold in the MCP server (§15); and that the services
+    answer in interactive time on 5,000 people.</p>
+  <div class="box red">
+    <h4>What it does not establish</h4>
+    <p>It does not show that impact scores measure contribution in a real organization, that risk scores predict departure, or that any user decides
+      better with the platform than without it. Every number above comes from synthetic organizations whose structure the generator chose. The tests
+      verify the software against its specification; none validates the specification against the world.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>17 · Evaluation</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page tight" id="s18">
+  <div class="eyebrow">18 · Findings</div>
+  <h1>Sixteen defects, and the method <em>that found each</em></h1>
+  <p class="lead">Every defect below shipped with a passing test suite. The right-hand column is the review's main methodological result: most were
+    found by looking at what the software produced, not by asserting what it should produce.</p>
+  <table>
+    <tr><th>#</th><th>Defect</th><th>Found by</th><th>Status</th></tr>
+    <tr><td>1</td><td>Impact was a pay proxy, copied in eight places</td><td>Reading the code against the documentation</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>2</td><td>Simulation constraint toggles ignored by the API</td><td>Reading the code</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>3</td><td>Raw-sum objective rewarded headcount over impact</td><td>Rendered chart: top quintile half dropped</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>4</td><td>Stale slider run overwrote newer results</td><td>Browser test of a new control</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>5</td><td>Three pages unreadable in the default theme</td><td>Screenshot pass over every page</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>6</td><td>L&amp;D attrition reduction shown as 1,049 %</td><td>Screenshot: metric outside its bounds</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>7</td><td>Monte Carlo compares annual trajectories with a monthly line</td><td>Metric bounds: 100 % in every scenario</td><td><span class="badge b-rej">open</span></td></tr>
+    <tr><td>8</td><td>CUSUM fires for every employee</td><td>Metric bounds: alerts = headcount</td><td><span class="badge b-rej">open</span></td></tr>
+    <tr><td>9</td><td>Mobility page returned 500 on the large organization</td><td>Timing every endpoint at full size</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>10</td><td>Quadratic loops: resilience 27 s, health 12 s</td><td>Profiling at full size</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>11</td><td>Exact betweenness 264 s; skill loop 11.5 s</td><td>Wiring the library into the app</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>12</td><td>Fixed cut-offs broke on the new score scale</td><td>Screenshots after the scoring change</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>13</td><td>SSRF, unbounded inputs, secrets in images</td><td>Security reading; CI scanners</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>14</td><td>CI failed on Python 3.12 (PuLP 4)</td><td>Multi-version CI matrix</td><td><span class="badge b-acc">fixed</span></td></tr>
+    <tr><td>15</td><td>Counterfactual fairness test true by construction</td><td>Reading the test against the theory</td><td><span class="badge b-pro">documented</span></td></tr>
+    <tr><td>16</td><td>Documentation claimed features and counts that did not hold</td><td>Writing documentation against the code</td><td><span class="badge b-acc">fixed</span></td></tr>
+  </table>
+  <h2>18.1 Patterns</h2>
+  <p><b>A capability is not done until the user-facing path uses it.</b> Defects 1, 2 and 11 share a cause: the library was tested, the application
+    was not wired to it, and nothing failed. A test per user-facing control that asserts the control changes the output would have caught all three.</p>
+  <p><b>Bounds are cheap assertions.</b> Defects 6, 7 and 8 produced numbers that cannot be true. A contract test per endpoint that checks units and
+    ranges, not only shape, costs a line each.</p>
+  <p><b>Look at the product.</b> Defects 3, 4, 5, 6 and 12 were invisible to type checks, builds and API tests and obvious in a screenshot. A screenshot
+    pass in CI over every page, in both themes, is the cheapest control the project lacks.</p>
+  <p><b>Measure at full size.</b> Defects 9–11 do not exist on 50 employees.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>18 · Findings</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s19">
+  <div class="eyebrow">19 · Critical review</div>
+  <h1>Threats to validity, <em>and what the project does well</em></h1>
+  <h2>19.1 Construct validity</h2>
+  <p>The impact score's weights (40/30/20/10) are a modelling choice, not an estimate; no outcome has been used to fit or test them. The rank
+    correlation with pay shows what the score is not; nothing yet shows what it is. Attrition risk in the application is a salary heuristic with noise.
+    "Impact" therefore means "the platform's composite score", and claims about contribution must wait for real data.</p>
+  <h2>19.2 Internal validity</h2>
+  <p>The generator, the analytics and the tests were written by the same project, and in the second phase largely by the same agent. A generator
+    that plants brokers and a detector that finds them confirm consistency, not discovery. The optimization results are exact for the stated model,
+    but their meaning inherits every assumption of the scores they optimize.</p>
+  <h2>19.3 External validity</h2>
+  <p>All organizations are synthetic, with seniority structures, network shapes and skill distributions chosen by the generator. Real HR data
+    has inconsistent taxonomies, missing histories and collaboration metadata whose collection needs consent. Nothing in this review predicts how the
+    platform performs on it.</p>
+  <h2>19.4 Engineering limits and debt</h2>
+  <ul>
+    <li>Two open defects that make two pages unreliable: Monte Carlo (§13.2) and CUSUM (§13.3).</li>
+    <li>The web API does not enforce RBAC; management endpoints are unauthenticated (§16.1).</li>
+    <li>The real-data pipeline is not wired to the services; most live-data requests return 501 (§8.4).</li>
+    <li>Attrition, nexus detection, communities, Pareto and sensitivity analysis exist only in the library (§10).</li>
+    <li>The first load of a 5,000-person organization takes 28 s; the mobility page 6.6 s.</li>
+    <li>Keys, webhooks and caches live in process memory; one HTTP MCP server carries one identity.</li>
+  </ul>
+  <h2>19.5 What the project does unusually well</h2>
+  <div class="box green">
+    <h4>Strengths</h4>
+    <ul>
+      <li><b>Human authority is structural.</b> Every optimization takes overrides; nothing acts on a suggestion; the language rules are enforced by tests.</li>
+      <li><b>Constraints, not rankings.</b> The optimizer guarantees leadership and skills coverage or explains why the budget cannot.</li>
+      <li><b>Determinism as a method.</b> Seeded outputs let every refactor be proved behaviour-preserving by diff, which made aggressive performance work safe.</li>
+      <li><b>Privacy defaults that survive new interfaces.</b> The MCP server applies the same RBAC and redacts names before any model sees them.</li>
+      <li><b>Honest failure modes.</b> Fallbacks keep pages working without Prophet, PuLP or a local model, and say which path ran.</li>
+      <li><b>Open source and local.</b> No licence cost and no employee data leaving the deployment.</li>
+    </ul>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>19 · Critical review</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="s20">
+  <div class="eyebrow">20 · Conclusion</div>
+  <h1>Optimization, solved by design. <em>Contribution, not yet measured.</em></h1>
+  <h2>20.1 Answers to the research questions</h2>
+  <table>
+    <tr><th>RQ</th><th>Answer</th><th>Basis and qualification</th></tr>
+    <tr><td>RQ1</td><td>Yes</td><td>The optimizer enforces leadership and critical-skill coverage, reports it, explains infeasibility, and accepts overrides; with the rank objective it keeps the top impact quintile (10/10 at 80 % in the small Scenario A organization, 97/100 in the medium). Exact for the stated model; the model itself is unvalidated.</td></tr>
+    <tr><td>RQ2</td><td>Not yet answerable</td><td>The necessary condition holds: correlation with pay fell from 0.98–0.99 to 0.61–0.77. Sufficiency needs outcomes from a real organization.</td></tr>
+    <tr><td>RQ3</td><td>Partly</td><td>Yes for the MCP server and the public API's salary masking, both tested; no for the web API, where RBAC is not enforced and management endpoints are open.</td></tr>
+    <tr><td>RQ4</td><td>Stated in §17–§19</td><td>The evidence verifies the software against its specification on synthetic data; it does not validate the specification, and two pages report impossible numbers.</td></tr>
+  </table>
+  <h2>20.2 The actual value of the project today</h2>
+  <p>As engineering, the value is a working, tested and documented system that does something most workforce tools do not: it optimizes retention
+    under a budget with structural constraints, checks the outcome for adverse impact, and keeps every decision with people. Its audit added a reusable
+    method, deterministic diffs, full-size timing and screenshot inspection, that found more defects than its 762 tests.</p>
+  <p>As a decision tool, its value is still a hypothesis. It is a credible demonstration platform for a pilot: it shows what a constraint-aware,
+    fairness-checked budget scenario looks like, on data whose structure is known. It is not yet ready to inform a real decision, and its own interface
+    says so in the language it uses.</p>
+  <h2>20.3 Recommended next steps, in order of evidential value</h2>
+  <ol>
+    <li>Fix the two open defects (Monte Carlo units; generator stationarity and CUSUM thresholds) and add bound checks per endpoint.</li>
+    <li>Enforce RBAC and authentication at the web API; close the management endpoints.</li>
+    <li>Run a pilot on one consenting organization's anonymized data through the real pipeline; test whether impact predicts outcomes managers recognize.</li>
+    <li>Train and calibrate the attrition model on labelled departures; switch nexus detection to the library rule.</li>
+    <li>Add a screenshot pass and endpoint contract tests to CI.</li>
+    <li>Commission an independent bias audit before any use that affects real employees.</li>
+  </ol>
+  <div class="box gold">
+    <p style="font-family:var(--fd);font-size:10.5pt;color:var(--primary)">The first phase built the capabilities. The audit made them do what they
+      claim. The next phase has to show that what they claim is true for real people, and the platform is now honest enough to be tested.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>20 · Conclusion</span><span class="pn"></span></div>
+</section>
+
+
+<section class="page" id="sref">
+  <div class="eyebrow">References</div>
+  <h1>Sources</h1>
+  <div class="cols small">
+    <div>
+      <p>Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). <i>Fairness and Machine Learning: Limitations and Opportunities</i>. MIT Press.</p>
+      <p>Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. <i>Journal of Mathematical Sociology</i>, 2(1), 113–120.</p>
+      <p>Brandes, U. (2001). A faster algorithm for betweenness centrality. <i>Journal of Mathematical Sociology</i>, 25(2), 163–177.</p>
+      <p>Brandes, U., &amp; Pich, C. (2007). Centrality estimation in large networks. <i>International Journal of Bifurcation and Chaos</i>, 17(7), 2303–2318.</p>
+      <p>Chawla, N. V., Bowyer, K. W., Hall, L. O., &amp; Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. <i>JAIR</i>, 16, 321–357.</p>
+      <p>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. <i>KDD 2016</i>, 785–794.</p>
+      <p>Clauset, A., Newman, M. E. J., &amp; Moore, C. (2004). Finding community structure in very large networks. <i>Physical Review E</i>, 70, 066111.</p>
+      <p>Cross, R., &amp; Parker, A. (2004). <i>The Hidden Power of Social Networks</i>. Harvard Business School Press.</p>
+      <p>Forrest, J., &amp; Lougee-Heimer, R. (2005). CBC user guide. In <i>INFORMS Tutorials in Operations Research</i>, 257–277.</p>
+      <p>Freeman, L. C. (1977). A set of measures of centrality based on betweenness. <i>Sociometry</i>, 40(1), 35–41.</p>
+      <p>Griffeth, R. W., Hom, P. W., &amp; Gaertner, S. (2000). A meta-analysis of antecedents and correlates of employee turnover. <i>Journal of Management</i>, 26(3), 463–488.</p>
+      <p>Hevner, A. R., March, S. T., Park, J., &amp; Ram, S. (2004). Design science in information systems research. <i>MIS Quarterly</i>, 28(1), 75–105.</p>
+      <p>Kellerer, H., Pferschy, U., &amp; Pisinger, D. (2004). <i>Knapsack Problems</i>. Springer.</p>
+      <p>Kusner, M. J., Loftus, J., Russell, C., &amp; Silva, R. (2017). Counterfactual fairness. <i>NeurIPS 30</i>.</p>
+      <p>Liu, F. T., Ting, K. M., &amp; Zhou, Z.-H. (2008). Isolation forest. <i>ICDM 2008</i>, 413–422.</p>
+      <p>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS 30</i>.</p>
+    </div>
+    <div>
+      <p>Marler, J. H., &amp; Boudreau, J. W. (2017). An evidence-based review of HR analytics. <i>International Journal of Human Resource Management</i>, 28(1), 3–26.</p>
+      <p>Metropolis, N., &amp; Ulam, S. (1949). The Monte Carlo method. <i>JASA</i>, 44(247), 335–341.</p>
+      <p>Mitchell, S., O'Sullivan, M., &amp; Dunning, I. (2011). PuLP: A linear programming toolkit for Python. University of Auckland.</p>
+      <p>Mitchell, T. R., Holtom, B. C., Lee, T. W., Sablynski, C. J., &amp; Erez, M. (2001). Why people stay: Using job embeddedness to predict voluntary turnover. <i>Academy of Management Journal</i>, 44(6), 1102–1121.</p>
+      <p>Montgomery, D. C. (2009). <i>Introduction to Statistical Quality Control</i> (6th ed.). Wiley.</p>
+      <p>Page, E. S. (1954). Continuous inspection schemes. <i>Biometrika</i>, 41(1/2), 100–115.</p>
+      <p>Page, L., Brin, S., Motwani, R., &amp; Winograd, T. (1999). The PageRank citation ranking: Bringing order to the web. Stanford InfoLab.</p>
+      <p>Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In <i>Advances in Large Margin Classifiers</i>, MIT Press.</p>
+      <p>Raghavan, U. N., Albert, R., &amp; Kumara, S. (2007). Near linear time algorithm to detect community structures in large-scale networks. <i>Physical Review E</i>, 76, 036106.</p>
+      <p>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology</i>, 15(1), 72–101.</p>
+      <p>Tambe, P., Cappelli, P., &amp; Yakubovich, V. (2019). Artificial intelligence in human resources management. <i>California Management Review</i>, 61(4), 15–42.</p>
+      <p>Taylor, S. J., &amp; Letham, B. (2018). Forecasting at scale. <i>The American Statistician</i>, 72(1), 37–45.</p>
+      <h3 style="margin-top:8px">Regulation</h3>
+      <p>Regulation (EU) 2024/1689 (Artificial Intelligence Act), Art. 14 and Annex III. Regulation (EU) 2016/679 (GDPR), Arts. 22 and 88. EEOC, Uniform Guidelines on Employee Selection Procedures, 29 CFR Part 1607 (1978). New York City Local Law 144 of 2021. Ley Federal de Protección de Datos Personales en Posesión de los Particulares, DOF 20 March 2025. Model Context Protocol specification (modelcontextprotocol.io).</p>
+      <h3 style="margin-top:8px">Project records</h3>
+      <p>Code and tests: <span class="mono">backend/</span>, <span class="mono">models/</span>, <span class="mono">optimization_engine/</span>, <span class="mono">mcp_server/</span>, <span class="mono">tests/</span>.
+        Documentation: <span class="mono">docs/ARCHITECTURE.md</span>, <span class="mono">APPLIED_AI.md</span>, <span class="mono">ENGINEERING.md</span>, <span class="mono">BUSINESS_VALUE.md</span>, <span class="mono">LESSONS_LEARNED.md</span>, <span class="mono">MCP_SERVER.md</span>. CI: <span class="mono">.github/workflows/ci.yml</span>. Screenshots: <span class="mono">docs/images/screenshots/</span>.</p>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>References</span><span class="pn"></span></div>
+</section>
+
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll("section.page"));
+  pages.forEach(function (p, i) { var n = p.querySelector(".pn"); if (n) n.textContent = String(i + 1); });
+  document.querySelectorAll(".tp").forEach(function (t) {
+    var target = document.getElementById(t.getAttribute("data-ref"));
+    t.textContent = target ? String(pages.indexOf(target) + 1) : "";
+  });
+  if (location.search.indexOf("check") >= 0) {
+    var over = [];
+    pages.forEach(function (p, i) {
+      var foot = p.querySelector(".foot"); var limit = foot ? foot.getBoundingClientRect().top : p.getBoundingClientRect().bottom;
+      var maxBottom = 0;
+      Array.prototype.forEach.call(p.children, function (c) { if (c !== foot && !c.classList.contains("meta")) { maxBottom = Math.max(maxBottom, c.getBoundingClientRect().bottom); } });
+      if (maxBottom > limit - 2) over.push((i + 1) + ":" + (p.id || "cover") + ":+" + Math.round(maxBottom - limit) + "px");
+    });
+    var d = document.createElement("div"); d.id = "overflow-report"; d.textContent = "OVERFLOW[" + over.join(",") + "]"; document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
