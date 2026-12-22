@@ -55,27 +55,27 @@ Formulates workforce retention as an Integer Linear Programming problem:
 - **Infeasibility diagnosis**: When constraints cannot all be satisfied, EIBO identifies which constraints conflict and proposes resolution options
 
 ### Collaboration Network Analysis
-Builds a directed weighted graph from collaboration data using NetworkX:
+Builds an undirected weighted graph from collaboration data using NetworkX:
 
 - Degree, betweenness, eigenvector centrality, and PageRank — all normalized 0–1
-- Louvain community detection for natural team cluster discovery
-- **Organizational Nexus** flag: employees with betweenness centrality > 0.70 whose removal would significantly fragment the information network
+- Community detection for natural team clusters: greedy modularity below 1,000 people, label propagation above
+- **Organizational Nexus** flag: employees with betweenness centrality ≥ 0.70 or combined centrality above the 85th percentile, whose removal would significantly fragment the information network
 - **Team Fragility Score**: how dependent a team is on a small number of individuals
 
 ### Attrition Risk Prediction
 Classification model with probability calibration:
 
 - Four risk tiers: Low Risk, Moderate Risk, High Risk, Critical Risk
-- SHAP-explained drivers per employee
 - **Early Warning System**: configurable threshold alerts that fire when high-risk clusters appear in a department
-- Handles class imbalance via SMOTE sampling
-- Retraining triggered on monthly schedule or when data drift is detected
+- Trained mode (needs at least 20 labelled departures): XGBoost with SMOTE for class imbalance, Platt calibration and SHAP-explained drivers per employee
+- Without labelled departures, which is the case for the demo data, a documented heuristic is used and the drivers shown are illustrative
+- A retraining workflow (drift check → retrain → validate → deploy) is included; in the demo its drift score is simulated and it is not scheduled
 
 ### Budget Forecasting
 Dual-method forecasting with full uncertainty quantification:
 
 - **Prophet time series**: seasonality detection, 80% and 95% confidence intervals
-- **Monte Carlo stress testing**: 5,000 simulation runs returning P10/P50/P90 fan chart trajectories
+- **Monte Carlo stress testing**: 2,000 simulated 12-month payroll paths returning P10/P50/P90 fan chart trajectories and the probability of overspending each month
 - MAPE target: <15% for 3-month horizon
 
 ### Strategic Workforce Planning
@@ -259,4 +259,4 @@ Each scenario is available in three sizes: **Small** (50 employees), **Medium** 
 | 19 | Workforce Intelligence API v1, webhooks, widgets, SDKs | Complete |
 | 20 | Real-time engagement signals, IsolationForest, CUSUM, Pulse UI | Complete |
 
-**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 707 tests
+**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 770 tests
