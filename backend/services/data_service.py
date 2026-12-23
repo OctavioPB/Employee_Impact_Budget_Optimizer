@@ -550,6 +550,33 @@ def build_forecast_data(scenario: str, size: str) -> dict:
     }
 
 
+def build_total_forecast(scenario: str, size: str, months: int = 6) -> dict:
+    """Organization-wide payroll forecast: the first ``months`` months of the total series.
+
+    Same model and monthly cost basis (annual salary / 12) as build_forecast_data,
+    without the per-department and headcount fits.
+    """
+    from forecasting.budget_forecaster import BudgetForecaster
+
+    emp_df = get_org(scenario.upper(), size.lower()).employees.copy()
+    emp_df["total_cost"] = emp_df["annual_salary"] / 12.0
+    series = BudgetForecaster().forecast_total(emp_df, dept_col="department", cost_col="total_cost")
+    return {
+        "model":            series.model,
+        "monthly_baseline": float(emp_df["total_cost"].sum()),
+        "months": [
+            {
+                "month_offset": i + 1,
+                "ds":           row["ds"].strftime("%Y-%m-%d"),
+                "yhat":         float(row["yhat"]),
+                "lower_80":     float(row["yhat_lower_80"]),
+                "upper_80":     float(row["yhat_upper_80"]),
+            }
+            for i, row in enumerate(series.forecast.head(months).to_dict("records"))
+        ],
+    }
+
+
 def build_montecarlo_data(scenario: str, size: str) -> dict:
     """Run Monte Carlo budget stress test (2 000 simulations)."""
     import pandas as pd

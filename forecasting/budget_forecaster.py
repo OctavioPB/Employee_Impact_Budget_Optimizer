@@ -136,6 +136,24 @@ class BudgetForecaster:
             generated_at=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
         )
 
+    def forecast_total(
+        self,
+        employee_df: pd.DataFrame,
+        dept_col: str = "department",
+        cost_col: str = "total_cost",
+    ) -> ForecastSeries:
+        """Forecast total spend only (no per-department or headcount series).
+
+        Same model and history as ``forecast``; about a tenth of the work, for
+        callers that only need the organization total.
+        """
+        history = self._build_history(employee_df, dept_col, cost_col)
+        return self._fit_and_forecast(
+            history[["ds", "total"]].rename(columns={"total": "y"}),
+            label="Total Spend",
+            metric="spend",
+        )
+
     # ------------------------------------------------------------------
     # History builder (synthetic monthly roll-up for demo mode)
     # ------------------------------------------------------------------

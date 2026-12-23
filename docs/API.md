@@ -30,7 +30,7 @@ curl http://localhost:8000/api/v1/api-keys/sandbox
 | GET | `/api/v1/impact` | Bearer | Per-employee impact scores (salary gated by scope) |
 | GET | `/api/v1/attrition-summary` | Bearer | Attrition risk distribution by tier and department |
 | GET | `/api/v1/ohi` | Bearer | OHI score and 6-dimension breakdown |
-| GET | `/api/v1/forecast` | Bearer | 6-month budget forecast with P10/P50/P90 |
+| GET | `/api/v1/forecast` | Bearer | 6-month payroll forecast with an 80 % band (same model as `/api/forecast/budget`; the response says whether Prophet or the linear fallback produced it) |
 | GET/POST | `/api/v1/api-keys` | Bearer | List / create API keys |
 | DELETE | `/api/v1/api-keys/{id}` | Bearer | Revoke a key |
 | POST | `/api/v1/api-keys/verify` | None | Verify a key and return its scope |

@@ -5,11 +5,10 @@ All data endpoints require Authorization: Bearer <api-key>.
 
 from typing import Annotated
 
-import numpy as np
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 
 from backend.services.api_key_service import ApiKey, authenticate, key_allows_salary
-from backend.services.data_service import get_org
+from backend.services.data_service import build_total_forecast, get_org
 from backend.services.ohi_service import build_ohi_data
 from backend.services.scoring import add_scores
 
@@ -151,26 +150,33 @@ def v1_ohi(key: KeyDep, scenario: ScenarioQ = "A", size: SizeQ = "small") -> dic
 
 @router.get("/v1/forecast")
 def v1_forecast(key: KeyDep, scenario: ScenarioQ = "A", size: SizeQ = "small") -> dict:
-    """6-month budget forecast with 80% confidence bands."""
-    df             = _scored_df(scenario, size)
-    monthly_budget = float(df["annual_salary"].sum() + df["annual_benefits"].sum()) / 12
+    """6-month payroll forecast with an 80% band.
 
-    rng    = np.random.default_rng(99)
+    Runs the same model as /api/forecast/budget (Prophet, or a linear fallback;
+    ``model`` says which) on monthly salary cost. ``monthly_baseline`` is the current
+    monthly salary cost, the basis the forecast is built on.
+    """
+    try:
+        data = build_total_forecast(scenario, size, months=6)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    baseline = data["monthly_baseline"]
     months = [
         {
-            "month_offset":    i + 1,
-            "forecast_budget": round(monthly_budget * float(1 + rng.uniform(-0.03, 0.05)), 0),
-            "lower_80":        round(monthly_budget * 0.94, 0),
-            "upper_80":        round(monthly_budget * 1.06, 0),
+            "month_offset":    m["month_offset"],
+            "forecast_budget": round(m["yhat"], 0),
+            "lower_80":        round(m["lower_80"], 0),
+            "upper_80":        round(m["upper_80"], 0),
         }
-        for i in range(6)
+        for m in data["months"]
     ]
-
     return {
         "scenario":         scenario.upper(),
         "size":             size.lower(),
-        "monthly_baseline": round(monthly_budget, 0),
-        "annual_budget":    round(monthly_budget * 12, 0),
-        "forecast_horizon": 6,
+        "model":            data["model"],
+        "monthly_baseline": round(baseline, 0),
+        "annual_budget":    round(baseline * 12, 0),
+        "forecast_horizon": len(months),
         "forecast":         months,
     }
