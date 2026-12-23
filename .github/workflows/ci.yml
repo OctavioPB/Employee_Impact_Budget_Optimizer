@@ -123,8 +123,12 @@ jobs:
       - name: Bandit (SAST)
         run: bandit -r . -x ./tests,./frontend,./sdk,./htmlcov -ll
 
+      # GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath INT32_MIN / -1 crash, needs a crafted TIFF) has
+      # no fixed release yet, including the latest Pillow. EIBO never imports PIL: Pillow is only
+      # a transitive dependency of matplotlib (via prophet), so the code path is unreachable.
+      # Remove the ignore once Pillow publishes a fix, and re-check when it does.
       - name: pip-audit (Python CVEs)
-        run: pip-audit -r requirements.txt --progress-spinner off
+        run: pip-audit -r requirements.txt --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: npm audit (frontend CVEs)
         working-directory: frontend
