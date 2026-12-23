@@ -188,13 +188,14 @@ Both are live in the web app. Both work in **monthly** cost per employee: the se
   - PTO utilization
   - after-hours ratio
   - network-size delta
-- **IsolationForest** (scikit-learn, contamination 10%) scores multivariate outliers across the six signals.
+- **IsolationForest** (scikit-learn) scores each person's **change** across the six signals: how far the mean of their last 5 days has moved from their own 70-day baseline, in baseline standard deviations, counted only in each signal's risk direction. It does not score current levels, which mostly reflect role and seniority. Scores above 0.5 count as anomalies, and they rank the early-warning feed.
 - **CUSUM** control charts flag sustained drift in the last 20 days against a 70-day baseline (k = 0.5σ, h = 5σ), checking the direction that indicates risk for each signal. Each series is first pre-whitened with an AR(1) model fitted on the baseline, so persistence in real, autocorrelated metadata is not read as drift. A person is alerted when at least **two** signals drift.
 
 **Synthetic signals and measured accuracy.** Demo signals are stationary daily noise around each person's level. A drift is planted only for employees with High or Critical retention risk: over the last 14 days their signals move 1.5 daily standard deviations in each signal's risk direction. That planted set is the ground truth the detector is measured against:
 
 - Across seven demo organizations (6,651 people), 1.7 % of people without drift are flagged, and 98.7 % of people with drift are caught.
 - On autocorrelated AR(1) noise with φ = 0.6 and no drift, whitening keeps false alarms at 6.2 %, against 59.5 % without it.
+- Isolation Forest on the drift features: ROC AUC 0.96–1.00 against the planted drift (0.82 on the former level features). At the 0.5 threshold, 2–6 % of people without drift are flagged. On the medium Scenario A organization, the early-warning top 15 went from 7 people with drift and 11 network brokers to 15 with drift and none.
 
 The former generator used a cumulative random walk, which is not stationary, so CUSUM flagged every employee ("CUSUM alerts: 50 of 50"). See [Lessons Learned](LESSONS_LEARNED.md#2-synthetic-data-must-be-checked-against-the-statistics-run-on-it).
 

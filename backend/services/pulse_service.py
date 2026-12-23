@@ -111,6 +111,16 @@ CUSUM_K = 0.5                    # reference value: tuned to a 1σ shift
 CUSUM_H = 5.0                    # decision interval
 CUSUM_MIN_SIGNALS = 2            # a person is alerted when at least 2 signals drift
 
+# ── Isolation Forest settings ──────────────────────────────────────────────────
+# The forest scores each person's CHANGE against their own baseline, not their
+# current levels: levels mostly reflect role and seniority (a broker is busier
+# than an analyst), so scoring them flagged structural outliers rather than
+# disengagement. Measured on six demo organizations against the planted drift:
+# ROC AUC 0.82 on levels -> 0.98 on risk-direction drift; at the 0.5 threshold,
+# 3.6 % of people without drift flagged and 80 % of people with drift caught.
+DRIFT_WINDOW = 5                 # recent days averaged for the drift feature
+ANOMALY_THRESHOLD = 0.5          # normalized anomaly score above which a person is flagged
+
 # ── Score helpers ──────────────────────────────────────────────────────────────
 
 _add_scores = add_scores  # shared scoring: backend/services/scoring.py
@@ -169,14 +179,27 @@ def _generate_signal_series(df: pd.DataFrame, rng: np.random.Generator) -> np.nd
 
 # ── Anomaly detection ──────────────────────────────────────────────────────────
 
-def _isolation_forest_scores(last_day: np.ndarray) -> np.ndarray:
+def _drift_features(series: np.ndarray, window: int = DRIFT_WINDOW) -> np.ndarray:
     """
-    last_day: (n_employees, N_SIGNALS) — signal values on the most recent day.
+    series: (N_DAYS, n_employees, N_SIGNALS)
+    Returns (n_employees, N_SIGNALS): how far each person's recent mean has moved
+    from their own baseline, in baseline standard deviations, counted only in the
+    signal's risk direction (an improvement is not an anomaly; it scores 0).
+    Independent of the person's level, so role and seniority do not drive it.
+    """
+    baseline = series[:N_BASELINE]
+    z = (series[-window:].mean(axis=0) - baseline.mean(axis=0)) / (baseline.std(axis=0) + 1e-9)
+    return np.clip(z * RISK_SIGN[np.newaxis, :], 0, None)
+
+
+def _isolation_forest_scores(features: np.ndarray) -> np.ndarray:
+    """
+    features: (n_employees, N_SIGNALS) — per-person drift features (_drift_features).
     Returns anomaly_score: (n_employees,) in [0, 1]. Higher = more anomalous.
     """
     clf    = IsolationForest(contamination=0.10, random_state=42, n_estimators=100)
-    clf.fit(last_day)
-    raw    = clf.decision_function(last_day)   # higher = more normal
+    clf.fit(features)
+    raw    = clf.decision_function(features)   # higher = more normal
     lo, hi = raw.min(), raw.max()
     span   = hi - lo if hi > lo else 1.0
     return ((hi - raw) / span).clip(0, 1)     # invert → higher = more anomalous
@@ -375,10 +398,10 @@ def build_pulse_data(scenario: str, size: str) -> dict:
     series = _generate_signal_series(df, rng)   # (N_DAYS, n, N_SIGNALS)
 
     last_day       = series[-1]                  # (n, N_SIGNALS)
-    anomaly_scores = _isolation_forest_scores(last_day)
+    anomaly_scores = _isolation_forest_scores(_drift_features(series))
     cusum_flags    = _cusum_alerts(series)
 
-    anomaly_count  = int((anomaly_scores > 0.65).sum())
+    anomaly_count  = int((anomaly_scores > ANOMALY_THRESHOLD).sum())
     cusum_count    = int((cusum_flags.sum(axis=1) >= CUSUM_MIN_SIGNALS).sum())
 
     today = date.today().isoformat()

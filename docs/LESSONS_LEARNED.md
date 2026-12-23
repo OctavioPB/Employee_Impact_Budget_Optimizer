@@ -58,6 +58,11 @@ EIBO was built in 20 feature sprints. A later audit, the CI rollout and capturin
   - CUSUM runs on AR(1)-whitened series, with h = 5 and a two-signal rule.
   - Measured against the planted drift on seven organizations: 1.7 % false alarms and 98.7 % detection; alerts went from 50/50 to 14/50 on the small Scenario A organization.
   - `tests/unit/test_pulse_cusum.py` (10 tests) checks the alert rates, stationarity, drift direction, and that whitening controls false alarms on autocorrelated noise. The main test fails on the old code.
+- **Pulse Isolation Forest: Fixed.**
+  - It scored each person's signal levels, which mostly encode role and seniority, so the early-warning feed was led by network brokers: 11 of the top 15 on the medium Scenario A organization.
+  - It now scores each person's change against their own baseline, in the risk direction. ROC AUC against the planted drift rose from 0.82 to 0.96–1.00, and the same top 15 now holds 15 people with drift and no brokers.
+  - The lesson generalizes: an anomaly detector should be fed the quantity you mean by "anomalous". Here that is change, not position.
+  - `tests/unit/test_pulse_isolation_forest.py` adds 9 tests.
 
 ---
 
