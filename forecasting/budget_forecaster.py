@@ -24,6 +24,7 @@ except ImportError:
 
 _FORECAST_MONTHS = 12
 _CI_WIDTHS = (0.80, 0.95)
+_PROPHET_SEED = 42  # fixed so repeated requests return the same forecast
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +176,7 @@ class BudgetForecaster:
         headcount_now = len(employee_df)
 
         rng = np.random.default_rng(seed=42)
-        months = pd.date_range(end=pd.Timestamp.today().replace(day=1), periods=n, freq="MS")
+        months = pd.date_range(end=pd.Timestamp.today().normalize().replace(day=1), periods=n, freq="MS")
 
         records = []
         for i, ds in enumerate(months):
@@ -238,7 +239,7 @@ class BudgetForecaster:
                 uncertainty_samples=500,
             )
             m.add_seasonality(name="quarterly", period=91.25, fourier_order=5)
-            m.fit(history_df, iter=300)
+            m.fit(history_df, iter=300, seed=_PROPHET_SEED)
 
             future = m.make_future_dataframe(
                 periods=self._forecast_months, freq="MS", include_history=True
@@ -246,7 +247,14 @@ class BudgetForecaster:
             raw = m.predict(future)
 
             # Recompute 95% CI from component std (Prophet only natively does one width)
-            raw95 = m.predictive_samples(future)
+            # Prophet draws its predictive samples from numpy's global generator; seed it for
+            # the duration of the call so the bands are reproducible, then restore the state.
+            rng_state = np.random.get_state()
+            np.random.seed(_PROPHET_SEED)
+            try:
+                raw95 = m.predictive_samples(future)
+            finally:
+                np.random.set_state(rng_state)
             samples = raw95["yhat"]
             lower_95 = np.percentile(samples, 2.5, axis=1)
             upper_95 = np.percentile(samples, 97.5, axis=1)

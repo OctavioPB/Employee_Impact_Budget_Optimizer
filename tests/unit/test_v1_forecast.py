@@ -51,9 +51,18 @@ def test_matches_the_internal_forecast(v1, internal):
     """Same series as the Budget Forecast page, first six months."""
     for got, want in zip(v1["forecast"], internal["total_spend"]["forecast"][:6], strict=True):
         assert got["forecast_budget"] == pytest.approx(want["yhat"], abs=1)
-        # Prophet's band comes from sampling, so it varies slightly between fits
-        assert got["lower_80"] == pytest.approx(want["yhat_lower_80"], rel=0.05)
-        assert got["upper_80"] == pytest.approx(want["yhat_upper_80"], rel=0.05)
+        assert got["lower_80"] == pytest.approx(want["yhat_lower_80"], abs=1)
+        assert got["upper_80"] == pytest.approx(want["yhat_upper_80"], abs=1)
+
+
+def test_forecast_is_reproducible():
+    """Regression: with Prophet installed, two requests for the same organization
+    returned different forecasts (up to 7 % apart, bands up to 25 %), because the
+    history dates carried the time of day and neither the fit nor the sampling
+    was seeded."""
+    a = ds.build_total_forecast("A", "small")
+    b = ds.build_total_forecast("A", "small")
+    assert a["months"] == b["months"]
 
 
 def test_is_not_a_fixed_band_around_payroll(v1):
