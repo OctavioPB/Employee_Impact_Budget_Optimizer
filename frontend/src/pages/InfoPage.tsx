@@ -201,7 +201,7 @@ function BusinessView() {
             num={4}
             title="Nexus Employee Identification"
             pain="Collaboration dependencies that sit outside the formal org chart are not visible until the employee who holds them leaves."
-            what="The platform constructs a weighted collaboration graph from available connectivity data (calendar co-occurrence, communication metadata, shared project participation). Betweenness centrality — a graph theory measure of how frequently a node lies on the shortest path between other nodes — is computed for every employee. Employees above a 0.7 centrality threshold receive the Nexus designation. Louvain community detection independently identifies informal team clusters, which are overlaid against the formal org structure to surface misalignments."
+            what="The platform constructs a weighted collaboration graph from available connectivity data (calendar co-occurrence, communication metadata, shared project participation). Betweenness centrality — a graph theory measure of how frequently a node lies on the shortest path between other nodes — is computed for every employee. Employees with betweenness above 0.7, or combined centrality above the 85th percentile, receive the Nexus designation. Community detection (greedy modularity, or label propagation on very large graphs) independently identifies informal team clusters, which are overlaid against the formal org structure to surface misalignments."
             matters="A Nexus employee's departure does not just create a vacancy — it fragments the information flow between teams that depended on them as a connector. This fragmentation typically takes 14 to 22 months to self-repair as new relationships form. The Nexus badge makes this risk visible before it becomes a vacancy. In a budget simulation, retaining a Nexus employee who scores moderately on KPI metrics may still represent a higher-value decision than retaining a high-KPI employee who is structurally peripheral."
             limit="Centrality quality is a direct function of collaboration data coverage. Organizations without calendar or communication system integration will have centrality computed from org chart proximity, which is a weaker signal and may not reflect actual information flow patterns." />
 
@@ -297,7 +297,7 @@ function BusinessView() {
             num={17}
             title="Real-Time Engagement Signal Monitoring"
             pain="Attrition risk models are built from HR system data that reflects formal decisions and recorded history. Behavioral disengagement — the pattern that typically precedes departure — is not captured in any structured system."
-            what="Six behavioral engagement signals are tracked per employee at daily resolution across a 90-day window: calendar meeting density, cross-team interaction breadth, communication response latency, PTO utilization rate, after-hours work ratio, and collaboration network delta (7-day change in interaction breadth). An IsolationForest anomaly detector (contamination=0.10) identifies employees whose signal pattern is statistically unusual relative to the population. A CUSUM control chart (k=0.5, h=3.0) detects directional threshold crossings on each signal independently. Anomaly scores are used to adjust the base attrition risk estimate — an employee flagged as anomalous has their risk increased by up to 30 percentage points. A department heatmap visualizes z-scores across all signal-department combinations. The early warning feed ranks the top 15 employees by adjusted attrition risk. Full 90-day signal timelines are available for individual review."
+            what="Six behavioral engagement signals are tracked per employee at daily resolution across a 90-day window: calendar meeting density, cross-team interaction breadth, communication response latency, PTO utilization rate, after-hours work ratio, and collaboration network delta (7-day change in interaction breadth). An IsolationForest anomaly detector scores how far each employee's last 5 days have moved from their own 70-day baseline, counted only in the direction that signals risk; an improvement is not an anomaly, and a person's normal level (set by role and seniority) does not affect the score. Employees scoring above 0.5 are counted as anomaly alerts. A CUSUM control chart (k=0.5, h=5.0) runs on each signal after removing day-to-day persistence (AR(1) pre-whitening), and an employee is counted as a CUSUM alert when at least two signals cross. Anomaly scores are used to adjust the base attrition risk estimate — an employee's risk is increased by up to 30 percentage points. A department heatmap visualizes z-scores across all signal-department combinations. The early warning feed lists the 15 employees with the highest anomaly scores. Full 90-day signal timelines are available for individual review."
             matters="Engagement signals extend the predictive window for attrition from the quarterly model refresh cycle to a continuous, daily-resolution view. An employee whose base attrition risk is moderate but who shows a CUSUM alert on after-hours ratio and a declining collaboration network delta may be exhibiting early disengagement that warrants a proactive conversation — weeks before that pattern would appear in a formal performance review or HRIS record."
             limit="Signal generation in the demo environment uses synthetic behavioral data derived from attrition risk and org structure parameters. In production, these signals must be sourced from calendar system APIs, communication platform metadata, and identity provider activity logs. Signal quality varies substantially by the completeness of integration coverage." />
         </div>
@@ -475,7 +475,7 @@ function EngineeringView() {
 │  • dim_employee · dim_team · fact_performance · fact_budget                │
 │  • skills · employee_skills (many-to-many)                                 │
 │  • ImpactScorer: 4-feature weighted sum → impact_score ∈ [0, 100]         │
-│  • GraphAnalyser (NetworkX): betweenness centrality + Louvain communities  │
+│  • GraphAnalyser (NetworkX): betweenness centrality + communities       │
 │  • ProphetForecaster: historical payroll → trend + seasonality components  │
 │  All views loaded into DuckDB in-process database on service start         │
 └───────────────────────────────┬────────────────────────────────────────────┘
@@ -573,8 +573,8 @@ function EngineeringView() {
             { layer: 'Explainability', pkg: 'SHAP 0.45',                     why: 'TreeExplainer for XGBoost; O(TLD) complexity. Required on every prediction — not optional per design.' },
             { layer: 'Forecasting',    pkg: 'Prophet 1.1',                   why: 'Handles annual + quarterly seasonality without manual feature engineering. NumPy polyfit fallback.' },
             { layer: 'Simulation',     pkg: 'NumPy 1.26',                    why: 'Vectorised Monte Carlo draws (np.random.binomial) across 2,000 paths × N employees. Pulse signal array (90 × N × 6) also fully vectorised.' },
-            { layer: 'Graph',          pkg: 'NetworkX 3.3',                  why: 'Betweenness centrality via Brandes algorithm O(VE). python-louvain for community detection.' },
-            { layer: 'Anomaly',        pkg: 'scikit-learn IsolationForest',  why: 'Pulse monitoring: contamination=0.10, decision_function inverted to [0,1] anomaly score. No PyOD dependency.' },
+            { layer: 'Graph',          pkg: 'NetworkX 3.3',                  why: 'Betweenness centrality via Brandes algorithm O(VE). Communities by NetworkX greedy modularity (label propagation above 1,000 people); no python-louvain dependency.' },
+            { layer: 'Anomaly',        pkg: 'scikit-learn IsolationForest',  why: 'Pulse monitoring: scores each person\'s drift from their own baseline; decision_function inverted to a [0,1] anomaly score. No PyOD dependency.' },
             { layer: 'Statistics',     pkg: 'SciPy 1.12',                    why: 'OLS regression for pay equity residuals (stats.linregress). Chi-square for EEOC disparate-impact significance testing.' },
             { layer: 'Local LLM',      pkg: 'Ollama (mistral:7b-instruct)',   why: 'Decision narrative generation — zero PII in prompts. 30s hard timeout; deterministic template fallback if unavailable. No cloud API.' },
             { layer: 'HTTP client',    pkg: 'httpx 0.27',                    why: 'Async webhook fan-out delivery. Replaces requests for async contexts without adding aiohttp.' },
@@ -688,7 +688,7 @@ Target: AUC > 0.78 on held-out test fold`
 
         {/* 3d: Graph */}
         <div style={algCard}>
-          <div style={algTitle}>4 — Graph Analysis — Betweenness Centrality + Louvain  (backend/models/graph_analyser.py)</div>
+          <div style={algTitle}>4 — Graph Analysis — Betweenness Centrality + Communities  (models/network_analysis.py)</div>
           <div style={lbl}>Betweenness centrality (Brandes, 2001)</div>
           <div style={mono}>{
 `C_B(v) = Σ_{s ≠ v ≠ t}  σ(s,t|v) / σ(s,t)
@@ -696,22 +696,24 @@ Target: AUC > 0.78 on held-out test fold`
   σ(s,t)    = total shortest paths from node s to node t
   σ(s,t|v)  = shortest paths from s to t that pass through v
 
-Implementation: NetworkX betweenness_centrality(G, normalized=True, weight='interaction_count')
-Complexity: O(VE) via Brandes — feasible up to ~5,000 nodes
-Edge weight: interaction_count (calendar co-occurrence volume + message volume proxy)
+Implementation: NetworkX betweenness_centrality(G, normalized=True, weight='weight')
+Complexity: O(VE) via Brandes, exact up to 1,000 people; above that, sampled
+            with k = 200 pivot nodes (exact took ~4.5 min on a 5,000-person graph)
+Edge weight: interaction_weight; when a pair appears in several rows, the maximum is kept
 
-Normalisation to [0, 100]:
-  betweenness_norm_i = C_B(i) / max(C_B) × 100
+Centralities are normalised to [0, 1]. Nexus rule:
+  betweenness > 0.70  OR  combined centrality >= 85th percentile  →  is_nexus = True
+  (the percentile rule needs at least 5 employees)
 
-Nexus threshold: betweenness_norm_i >= 70  →  is_nexus = True
-
-Louvain community detection (python-louvain):
-  Maximises modularity  Q = Σ_c [ L_c/m − (d_c / 2m)² ]
+Community detection (NetworkX):
+  < 1,000 people:  greedy modularity maximisation  (nx.community.greedy_modularity_communities)
+  ≥ 1,000 people:  label propagation, O(n + m)     (nx.community.label_propagation_communities)
+  Modularity  Q = Σ_c [ L_c/m − (d_c / 2m)² ]
     L_c  = edges within community c
     d_c  = sum of degrees of nodes in c
     m    = total edges in graph
   Communities overlaid against formal org structure
-  Employees whose Louvain community ≠ formal department are flagged for review`
+  Employees whose community ≠ formal department are flagged for review`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
             Graph quality is a direct function of collaboration data coverage. With calendar and communication integration, centrality reflects actual information flow. Without it, the graph falls back to org-chart proximity (direct and second-degree reporting relationships), which undercounts real connectors and should be treated as a weaker signal.
@@ -820,18 +822,24 @@ Residual ε_i < 0 → paid below expectation for cohort (structural gap candidat
   s₅  collaboration_network_delta 7-day change in unique contacts ∈ [−1.8, 0.3]
 
 IsolationForest  (sklearn.ensemble.IsolationForest)
-  Input:    last_day_values — shape (N, 6), last observation per employee per signal
-  params:   n_estimators=100, contamination=0.10, random_state=42
+  Input:    drift features — shape (N, 6), one per employee per signal:
+            d_ij = max(0, risk_sign_j × (mean(last 5 days) − mean(baseline)) / std(baseline))
+            baseline = days 0–69 of the same person; risk_sign = (−, −, +, +, +, −)
+            An improvement gives 0; the person's level does not enter the score
+  params:   n_estimators=100, random_state=42
   Output:   decision_function(X) → raw scores → inverted to anomaly_score ∈ [0, 1]
-            score = (raw − raw.min()) / (raw.max() − raw.min())
+            score = (raw.max() − raw) / (raw.max() − raw.min())
+  Alert:    anomaly_score > 0.5
 
 CUSUM control chart  (vectorised NumPy)
+  Pre-whitening: AR(1) fitted per series on the baseline, φ ∈ [0, 0.95]
+           z_t = (e_t − φ·e_{t−1}) / σ_baseline   e_t = value − baseline mean
   params:  k = 0.5  (allowance — half the expected shift magnitude)
-           h = 3.0  (decision threshold — triggers alert after sustained drift)
+           h = 5.0  (decision threshold — triggers alert after sustained drift)
   Upper CUSUM:  S⁺_t = max(0, S⁺_{t-1} + z_t − k)   alert if S⁺_t > h
   Lower CUSUM:  S⁻_t = max(0, S⁻_{t-1} − z_t − k)   alert if S⁻_t > h
-  z_t:  z-score of signal value relative to baseline mean (days 0–69)
-  Alert direction per signal: s₀,s₁,s₅ → low; s₂,s₄ → high; s₃ → both
+  Alert direction per signal: s₁,s₅ → low; s₂,s₄ → high; s₀,s₃ → both
+  Employee alert: at least 2 signals cross
 
 Adjusted attrition risk:
   adjusted_risk_i = clamp(base_risk_i + anomaly_score_i × 0.30, 0, 1)`
@@ -1028,7 +1036,7 @@ Decision impact preview:
   impact_score      DECIMAL(5,2)  0–100, computed at Gold materialisation
   attrition_risk    DECIMAL(5,2)  0–100, XGBoost calibrated probability × 100
   attrition_driver  VARCHAR       SHAP top feature name
-  community_id      INTEGER       Louvain community label
+  community_id      INTEGER       community label
 
 dim_team
   team_id           INTEGER  PK
