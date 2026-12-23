@@ -177,7 +177,7 @@ function BusinessView() {
             num={1}
             title="Impact Scoring"
             pain="Cost decisions are made without a systematic measure of who generates disproportionate organizational value."
-            what="Every employee receives a composite 0–100 impact score built from four independently weighted inputs: KPI performance percentile relative to role and seniority, collaboration network centrality (how frequently the employee sits on the shortest path between other employees in the actual information flow graph), skill criticality (rarity of the employee's primary skills across the current workforce), and estimated replacement cost incorporating time-to-fill and ramp period. The score is recomputed whenever underlying data is refreshed."
+            what="Every employee receives a composite 0–100 impact score built from four independently weighted inputs: KPI performance (latest score and its trend), collaboration network centrality (how frequently the employee sits on the shortest path between other employees in the actual information flow graph), skill criticality (how rare the employee's skills and knowledge are across the workforce), and a replacement-cost factor (salary relative to the department median). The score is recomputed whenever underlying data is refreshed."
             matters="The score makes the cost-versus-value trade-off explicit at the individual level. A $140K employee with a score of 88 and a $95K employee with a score of 31 are not equivalent budget line items, even though the salary gap might suggest otherwise. This shifts the conversation from 'how much does this person cost?' to 'what does it cost the organization if this person leaves?'"
             limit="The score reflects data at a point in time. A recent promotion, a performance improvement plan, or a role transfer will not be reflected until the next scoring cycle. It is a signal, not a ground truth." />
 
@@ -185,15 +185,15 @@ function BusinessView() {
             num={2}
             title="Budget Optimization"
             pain="There is no systematic way to identify which combination of retention decisions maximizes organizational impact within a given budget constraint."
-            what="An Integer Linear Programming solver (PuLP/CBC) takes a budget target and returns the allocation of retained versus not-retained employees that maximizes total impact score within the constraint. Three hard constraints are enforced by default: the total retained payroll cannot exceed the budget ceiling, every team must retain at least one leadership-tier employee, and every critical skill in the org must remain covered by at least one retained employee. The optimization solves in under two seconds for 5,000 employees."
-            matters="Manual scenario analysis produces one answer. The optimizer produces the mathematically optimal answer for any budget level and allows rapid exploration of the trade-off curve — what happens to total retained impact if you move the budget slider from 80% to 75%? The answer is available in two seconds, not two days. Every output is a starting point for human review, not a final decision."
+            what="An Integer Linear Programming solver (PuLP/CBC) takes a budget target and returns the set of employees retained in the simulation that maximizes total impact within the constraint. Impact is measured as each person's rank percentile minus a fixed cost per person kept (default 10 points), so that headcount is never free. Three hard constraints are enforced by default: the total retained payroll cannot exceed the budget ceiling, every team must retain at least one leadership-tier employee, and every critical skill in the org must remain covered by at least one retained employee. Each solve is limited to 8 seconds."
+            matters="Manual scenario analysis produces one answer. The optimizer produces the mathematically optimal answer for any budget level and allows rapid exploration of the trade-off curve — what happens to total retained impact if you move the budget slider from 80% to 75%? The answer comes back in seconds, not days. Every output is a starting point for human review, not a final decision."
             limit="The optimizer treats the impact score as ground truth. Errors in scoring — for example, a recently promoted employee whose score has not been refreshed — propagate directly into the optimization output. Any result that conflicts with manager judgment should trigger a score review, not an override of the manager." />
 
           <CapabilityCard
             num={3}
             title="Attrition Risk"
             pain="Flight risk is identified reactively, through exit interviews and resignation conversations, after the opportunity for retention intervention has passed."
-            what="A gradient-boosted classifier outputs a per-employee probability (0–100%) of voluntary departure within 12 months. Input features include compensation relative to estimated market rate, performance trajectory over the prior four quarters, tenure milestone proximity (3, 5, and 10-year thresholds correlate with elevated departure probability), engagement signal proxies, and role-level market demand. SHAP (SHapley Additive exPlanations) values identify the single highest-contributing feature for each individual — the primary driver of their specific risk score."
+            what="Each employee receives a risk score (0–100%) of voluntary departure. When at least 20 labelled departures are available, a gradient-boosted classifier (XGBoost with SMOTE and sigmoid calibration) produces the probability, and SHAP (SHapley Additive exPlanations) values identify the highest-contributing feature for each person. Without labelled departures, which is the case for the demo data, a documented heuristic weighs compensation against the market, performance trend, and tenure, and the drivers shown are illustrative."
             matters="An employee at 74% attrition risk still has a 26% chance of staying. The output is a triage signal for prioritizing retention conversations, compensation reviews, and role redesign — not a prediction of certainty. The SHAP top driver tells a manager which lever to pull: 'below-market compensation' calls for a different conversation than 'tenure milestone (5yr)' or 'limited growth trajectory.' Early-stage intervention is substantially cheaper than replacement."
             limit="The model is calibrated on historical departure patterns. In organizations that have undergone recent restructuring, the training signal may not reflect the current environment. Model accuracy should be evaluated against actual departure rates after each quarterly refresh." />
 
@@ -202,14 +202,14 @@ function BusinessView() {
             title="Nexus Employee Identification"
             pain="Collaboration dependencies that sit outside the formal org chart are not visible until the employee who holds them leaves."
             what="The platform constructs a weighted collaboration graph from available connectivity data (calendar co-occurrence, communication metadata, shared project participation). Betweenness centrality — a graph theory measure of how frequently a node lies on the shortest path between other nodes — is computed for every employee. Employees with betweenness above 0.7, or combined centrality above the 85th percentile, receive the Nexus designation. Community detection (greedy modularity, or label propagation on very large graphs) independently identifies informal team clusters, which are overlaid against the formal org structure to surface misalignments."
-            matters="A Nexus employee's departure does not just create a vacancy — it fragments the information flow between teams that depended on them as a connector. This fragmentation typically takes 14 to 22 months to self-repair as new relationships form. The Nexus badge makes this risk visible before it becomes a vacancy. In a budget simulation, retaining a Nexus employee who scores moderately on KPI metrics may still represent a higher-value decision than retaining a high-KPI employee who is structurally peripheral."
-            limit="Centrality quality is a direct function of collaboration data coverage. Organizations without calendar or communication system integration will have centrality computed from org chart proximity, which is a weaker signal and may not reflect actual information flow patterns." />
+            matters="A Nexus employee's departure does not just create a vacancy — it fragments the information flow between teams that depended on them as a connector. The Nexus badge makes this risk visible before it becomes a vacancy. In a budget simulation, retaining a Nexus employee who scores moderately on KPI metrics may still represent a higher-value decision than retaining a high-KPI employee who is structurally peripheral."
+            limit="Centrality quality is a direct function of collaboration data coverage. Organizations without calendar or communication system integration will have a weaker graph that may not reflect actual information flow patterns." />
 
           <CapabilityCard
             num={5}
             title="Budget Forecasting and Monte Carlo Stress Testing"
             pain="Finance receives a single payroll projection number with no uncertainty range, no seasonal breakdown, and no quantification of how much the number is likely to shift under realistic attrition scenarios."
-            what="A 12-month time series forecast of total payroll cost and headcount is produced using Facebook Prophet, which decomposes the historical payroll signal into trend, annual seasonality, and quarterly seasonality components. Outputs include a point forecast and 80%/95% confidence bands at the total and department levels. Separately, 2,000 Monte Carlo simulations run each employee month-by-month, drawing attrition events from individual risk scores, applying salary inflation, adding replacement cost hits when employees depart, and overlaying seasonal cost spikes. P10, P50, and P90 percentile bands emerge from the distribution of 2,000 outcomes."
+            what="A 12-month time series forecast of total payroll cost and headcount is produced using Facebook Prophet, which decomposes the historical payroll signal into trend, annual seasonality, and quarterly seasonality components. Outputs include a point forecast and 80%/95% confidence bands at the total and department levels. Separately, 2,000 Monte Carlo simulations run each employee month-by-month, drawing attrition events from individual risk scores (0.5% to 5% a month), applying salary inflation, adding replacement cost hits when employees depart, and overlaying seasonal cost effects (December +8%, June and July +2%). The model assumes no backfill. P10, P50, and P90 percentile bands emerge from the distribution of 2,000 outcomes."
             matters="The confidence interval is the analytically important output, not the point forecast. A department whose P90 monthly spend crosses the approved budget line in month 4 has a quantified risk: 1 in 10 plausible scenarios produces an overspend before the end of Q2. The Monte Carlo overspend probability — the fraction of 2,000 simulations in which spend exceeded budget in at least one month — provides a single defensible number for a contingency reserve conversation with Finance." />
 
           <CapabilityCard
@@ -223,7 +223,7 @@ function BusinessView() {
             num={7}
             title="Compensation Intelligence & Pay Equity"
             pain="Salary decisions are made relative to internal precedent and budget availability, not relative to market. Structural pay gaps — those not explained by role, seniority, or performance — go unmeasured until they become retention problems or compliance events."
-            what="Every employee is benchmarked against a market median derived from their role, seniority band, and department. Comp-ratio (actual salary ÷ market median) places each person on a Below Market / At Market / Above Market spectrum. An OLS regression then models salary as a function of role and seniority; the residuals identify pay gaps that cannot be explained by these legitimate factors. For below-market employees, the retention ROI calculation compares the cost of a salary correction against the estimated replacement cost if the employee departs."
+            what="Every employee is benchmarked against a market median derived from their role, seniority band, and department. Comp-ratio (actual salary ÷ market median) places each person on a Below Market / At Market / Above Market spectrum. Within each department, an OLS regression then models salary as a function of seniority rank; the residuals identify pay gaps that cannot be explained by seniority. For below-market employees, the retention ROI calculation compares the cost of a salary correction against the estimated replacement cost if the employee departs."
             matters="Pay equity analysis surfaces structurally unexplained gaps before they escalate. The retention ROI figure gives finance a defensible basis for a targeted compensation adjustment: the cost of correction is bounded, the cost of turnover is estimated, and the comparison is visible in the same interface as the gap itself. The analysis uses synthetic proxy groups — no real demographic data is used or inferred."
             limit="Market median figures are based on synthetic salary tables keyed by role and seniority. In production, these should be replaced with actual market survey data (Radford, Mercer, Levels.fyi) for the relevant geography and industry." />
 
@@ -283,15 +283,15 @@ function BusinessView() {
             num={15}
             title="Organizational Health Index"
             pain="There is no single indicator that summarizes the organization's structural health across financial, talent, knowledge, and equity dimensions simultaneously. Each function monitors its own metrics in isolation."
-            what="The Organizational Health Index (OHI) is a composite score (0–100) weighted across six sub-dimensions: financial health (20%), talent risk (20%), knowledge resilience (20%), leadership pipeline depth (15%), compensation equity (15%), and collaboration density (10%). A 24-month synthetic time series with annotated organizational events provides historical context. A 6-month forward forecast extends the trend. Department-level OHI breakdowns allow cross-department comparison on each sub-dimension. A decision impact preview shows how the OHI would shift under each of four budget retention scenarios (60%, 70%, 80%, 90%). Industry benchmark bands (P25/P50/P75) frame the score against a synthetic peer distribution."
+            what="The Organizational Health Index (OHI) is a composite score (0–100) weighted across six sub-dimensions: financial health (20%), talent risk (20%), knowledge resilience (20%), leadership pipeline depth (15%), compensation equity (15%), and collaboration density (10%). A 24-month synthetic time series with annotated organizational events provides historical context. A 6-month forward forecast extends the trend. Department-level OHI breakdowns allow cross-department comparison on each sub-dimension. A decision impact preview shows how the OHI would shift at six retention levels (50% to 100% of headcount, in steps of 10). Industry benchmark bands (P25/P50/P75) frame the score against a synthetic peer distribution."
             matters="The OHI gives leadership a single defensible starting point for a board-level conversation about organizational condition. The sub-dimension breakdown prevents that single number from obscuring meaningful variation — an organization can have a high OHI overall while showing a deteriorating leadership pipeline score, which is a materially different situation than one with uniformly balanced sub-scores. The decision impact preview makes the cost of a budget cut visible not just in dollars but in organizational health terms." />
 
           <CapabilityCard
             num={16}
             title="Workforce Intelligence API"
             pain="Analytics that live only inside a platform interface cannot be embedded into the BI tools, dashboards, or workflows where decisions actually happen."
-            what="A versioned public REST API at /api/v1/ exposes a read-only subset of EIBO analytics — dashboard KPIs, per-employee impact scores, attrition summaries, OHI scores, and budget forecasts — under Bearer token authentication. API keys are scoped to six permission levels (viewer through executive). Raw keys are shown once at creation and never stored — only a SHA-256 hash is retained. Token-bucket rate limiting (100 req/min per key) operates in-process without requiring Redis. A webhook event system delivers HMAC-SHA256 signed payloads to registered endpoints on five event types: attrition threshold crossings, impact score updates, simulation completions, OHI alerts, and notification creation. Four embeddable Web Component widgets (no framework dependency, Shadow DOM isolation) allow any HTML page to display live EIBO data with a single script tag. A Python SDK (stdlib-only) and a JavaScript ESM SDK are included."
-            matters="The API layer makes EIBO data portable without making it insecure. Salary figures are withheld from keys scoped below manager tier. Webhook delivery logs are retained per endpoint. The sandbox key provides immediate access for integration testing without requiring a registration flow." />
+            what="A versioned public REST API at /api/v1/ exposes a read-only subset of EIBO analytics — dashboard KPIs, per-employee impact scores, attrition summaries, OHI scores, and an illustrative six-month payroll projection — under Bearer token authentication. API keys carry a scope (viewer, analyst, manager, director, executive, or the demo sandbox scope); salary is shown only at manager scope and above. Raw keys are shown once at creation and never stored — only a SHA-256 hash is retained. Token-bucket rate limiting (100 req/min per key) operates in-process without requiring Redis. A webhook event system delivers HMAC-SHA256 signed payloads to registered endpoints on five event types: attrition threshold crossings, impact score updates, simulation completions, OHI alerts, and notification creation. Four embeddable Web Component widgets (no framework dependency, Shadow DOM isolation) allow any HTML page to display live EIBO data with a single script tag. A Python SDK (stdlib-only) and a JavaScript ESM SDK are included."
+            matters="The API layer makes EIBO data portable without making it insecure. Salary figures are withheld from keys scoped below manager tier. The v1 forecast is a simple projection around current payroll, not the Prophet forecast. Webhook delivery logs are retained per endpoint. The sandbox key provides immediate access for integration testing without requiring a registration flow." />
 
           <CapabilityCard
             num={17}
@@ -310,24 +310,24 @@ function BusinessView() {
           The model informs. Every decision remains with your team.
         </h2>
         <p style={{ fontFamily: 'var(--fb)', fontSize: 14, color: '#475569', maxWidth: 680, lineHeight: 1.8, marginBottom: 28 }}>
-          No output from this platform constitutes a workforce decision. Every optimization result, attrition flag, and scenario projection is a structured input to a human decision process. The override mechanism exists not as an escape valve but as a first-class feature — manager judgment that contradicts the model is captured, documented, and added to the audit record.
+          No output from this platform constitutes a workforce decision. Every optimization result, attrition flag, and scenario projection is a structured input to a human decision process. The override mechanism exists not as an escape valve but as a first-class feature — manager judgment that contradicts the model is captured in the Decision Room record.
         </p>
         <div style={{ display: 'flex', gap: 0 }}>
           {[
             {
               step: '01',
               title: 'Connect your data',
-              body: 'Integrate via the Workday, BambooHR, or SuccessFactors connectors, or upload a structured CSV export. The demo environment uses a statistically realistic synthetic workforce — no HRIS access is required to evaluate the platform.',
+              body: 'The repository includes Workday, BambooHR, and generic REST connectors and a Bronze, Silver, Gold pipeline, but the web application currently runs on a seeded synthetic workforce, so no HRIS access is required to evaluate the platform.',
             },
             {
               step: '02',
               title: 'Review the baseline',
-              body: 'The dashboard surfaces impact scores, attrition risk tiers, budget variance by department, Nexus employee flags, and collaboration health — all computed automatically. Every score is accompanied by its SHAP explanation, which identifies the specific features driving it.',
+              body: 'The dashboard surfaces impact scores, attrition risk tiers, budget variance by department, Nexus employee flags, and collaboration health — all computed automatically. Impact scores come with the contribution of each of their four components, and attrition risk with its main driver.',
             },
             {
               step: '03',
               title: 'Run and override scenarios',
-              body: 'Set a budget target. The optimizer returns the maximum-impact retention set in under two seconds. Any employee can be force-retained or force-excluded. Each override requires a written justification, which is appended to the immutable audit log with the user identity and timestamp.',
+              body: 'Set a budget target. The optimizer returns the retention set that maximizes impact within it, in seconds. In a Decision Room, participants can mark any employee as retain or exclude; conflicts between participants are resolved by an explicit rule, and every action is kept in the session activity feed.',
             },
           ].map(({ step, title, body: b }, i) => (
             <div key={step} style={{ flex: 1, padding: '28px 32px', borderLeft: i === 0 ? '3px solid var(--gold)' : '1px solid var(--primary-10)', background: 'var(--white)', borderRadius: i === 0 ? 'var(--radius-md) 0 0 var(--radius-md)' : i === 2 ? '0 var(--radius-md) var(--radius-md) 0' : 0 }}>
@@ -343,10 +343,10 @@ function BusinessView() {
         {/* ── Access and compliance ── */}
         <Eyebrow>Access Control and Audit</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 8 }}>
-          Role-appropriate data, immutable audit trail.
+          Six-tier roles, append-only audit log.
         </h2>
         <p style={{ fontFamily: 'var(--fb)', fontSize: 14, color: '#475569', maxWidth: 680, lineHeight: 1.8, marginBottom: 28 }}>
-          Workforce decisions carry legal and compliance weight. Data access is enforced at the query layer — not just the UI — so a scoped role cannot retrieve data outside their department boundary regardless of how a request is constructed. Below Manager tier, salary figures are replaced with band ranges. Every action that reads sensitive data, runs a simulation, or exports results is written to an append-only audit log.
+          Workforce decisions carry legal and compliance weight. The six roles below are implemented in the access-control module (auth/rbac.py) with department scoping and salary masking. In this release that module is enforced by the MCP server for LLM clients and by the scope of API keys on /api/v1. The browser demo runs as a single demo user: its internal /api routes do not authenticate callers, so a production deployment must put them behind an identity provider and the access-control module first.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 28 }}>
           {[
@@ -370,7 +370,7 @@ function BusinessView() {
         <div style={{ ...card, borderLeft: '3px solid var(--primary-60)', padding: '20px 24px' }}>
           <div style={{ fontFamily: 'var(--fb)', fontSize: 9, fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--primary)', marginBottom: 8 }}>Audit trail</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#334155', lineHeight: 1.8, margin: 0 }}>
-            Every simulation run, model override, data export, login event, and administrative action is written to an append-only audit log with user identity, role at time of action, timestamp, and a structured detail record. Logs are queryable by event category, user, outcome, and date range. Compliance report generation (GDPR data processing, access summary, model decision audit) is available directly from the platform. The override record — who overrode which model suggestion, when, and with what justification — is retained permanently and is available for regulatory review.
+            The audit module (audit/) writes append-only JSON Lines events with user, role, timestamp, and a structured detail record, and can query them by category, user, outcome, and date range; it also builds compliance reports. The MCP server audits every tool call. The web application's routes do not yet write to it. Decision Room sessions keep their own timestamped record of every action, comment, conflict, and sign-off, and a finalized session cannot be changed.
           </p>
         </div>
 
@@ -438,114 +438,87 @@ function EngineeringView() {
         {/* ── 1. Architecture ── */}
         <Eyebrow>System Architecture</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 8 }}>
-          Medallion pipeline → DuckDB → FastAPI → React
+          Synthetic org generator → service layer → FastAPI → React
         </h2>
         <p style={{ fontFamily: 'var(--fb)', fontSize: 14, color: '#475569', maxWidth: 700, lineHeight: 1.8, marginBottom: 28 }}>
-          All computation is local. No data leaves the Docker network. HRIS connectors write to an immutable Bronze layer; Silver applies validation and normalisation; Gold materialises impact scores, graph metrics, and aggregated views; DuckDB holds the Gold layer in-process for sub-100ms analytical queries at up to 50K employees.
+          All computation is local. The web application serves every page from a seeded synthetic organization held in memory (demo_data/), through one service module per capability in backend/services/. The analytics library (models/, optimization_engine/, forecasting/, strategic_planner/) holds the full ML and ILP implementations; the API calls it for impact scoring and forecasting. A Bronze, Silver, Gold pipeline (data_pipeline/) and a PostgreSQL schema exist for real data, but they are not in the web request path yet.
         </p>
 
         <div style={lbl}>End-to-end data flow</div>
         <div style={mono}>{
 `┌────────────────────────────────────────────────────────────────────────────┐
-│  CONNECTORS  (backend/connectors/)                                         │
-│  WorkdayConnector · BambooHRConnector · SuccessFactorsConnector · CSV      │
-│  Protocol: REST/OData → Python dataclass → validated Pydantic model        │
+│  DATA SOURCES                                                              │
+│  demo_data/        seeded generator, 3 scenarios × 3 sizes  ← used by web  │
+│  integration_hub/  Workday · BambooHR · generic REST        ← library only │
+│  data_pipeline/    Bronze → Silver → Gold, schema.sql       ← library only │
 └───────────────────────────────┬────────────────────────────────────────────┘
-                                │  raw JSON/CSV — append-only write
+                                │  GeneratedOrg (cached per scenario × size)
                                 ▼
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  BRONZE  (backend/data/pipeline/ingestion.py)                              │
-│  • Parquet partitioned by ingestion_ts — never mutated after write         │
-│  • Required fields enforced: employee_id, department, salary, hire_date    │
-│  • All source columns preserved verbatim                                   │
-└───────────────────────────────┬────────────────────────────────────────────┘
-                                │  immutable source representation
-                                ▼
+│  SERVICE LAYER  (backend/services/)                                        │
+│  scoring · simulation · forecast · compensation · knowledge · mobility     │
+│  fairness · decision room · resilience · L&D · narrative · OHI · pulse     │
+│  API keys · webhooks                                                       │
+│                                                                            │
+│  ANALYTICS LIBRARY  (models/ · forecasting/ · optimization_engine/)        │
+│  ImpactScorer · network analysis (NetworkX) · attrition predictor          │
+│  Prophet budget forecaster · Monte Carlo                                   │
+└───────────────┬───────────────────────────────────────┬────────────────────┘
+                │                                       │  in-process
+                ▼                                       ▼
+┌───────────────────────────────────────┐   ┌────────────────────────────────┐
+│  FastAPI  (backend/main.py, port 8000)│   │  MCP server  (mcp_server/)     │
+│  19 routers mounted under /api        │   │  13 read-only tools            │
+│  /api/*: demo routes, no auth         │   │  RBAC scope + salary masking   │
+│  /api/v1: Bearer API keys, token-     │   │  every call audited            │
+│  bucket rate limit, signed webhooks   │   │  stdio or HTTP (default 8790)  │
+└───────────────┬───────────────────────┘   └────────────────────────────────┘
+                │  JSON over HTTP
+                ▼
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  SILVER  (backend/data/pipeline/transformation.py)                         │
-│  • Null imputation, type coercion, date normalisation to ISO 8601          │
-│  • Deduplication on (employee_id, effective_date) composite key            │
-│  • Column taxonomy standardisation — unified department names              │
-│  • PII hash: employee_id → SHA-256(id + salt) for roles < Manager         │
-└───────────────────────────────┬────────────────────────────────────────────┘
-                                │  clean, schema-stable records
-                                ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  GOLD  (backend/data/pipeline/aggregation.py)                              │
-│  • dim_employee · dim_team · fact_performance · fact_budget                │
-│  • skills · employee_skills (many-to-many)                                 │
-│  • ImpactScorer: 4-feature weighted sum → impact_score ∈ [0, 100]         │
-│  • GraphAnalyser (NetworkX): betweenness centrality + communities       │
-│  • ProphetForecaster: historical payroll → trend + seasonality components  │
-│  All views loaded into DuckDB in-process database on service start         │
-└───────────────────────────────┬────────────────────────────────────────────┘
-                                │  DuckDB SQL — < 100ms / 50K rows
-                                ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  FastAPI  (backend/main.py — uvicorn, port 8000)                           │
-│  19 routers — internal /api/* and versioned public /api/v1/*               │
-│  Internal: dashboard · simulation · predictive · forecast · compensation   │
-│            knowledge · mobility · fairness · decision_room · resilience    │
-│            ld · narrative · ohi · pulse · notifications · admin            │
-│  Public v1 (Bearer auth): dashboard · impact · attrition · ohi · forecast  │
-│  Infra: api_keys · webhooks (HMAC-SHA256 signed delivery)                  │
-│  Auth middleware: JWT (PyJWT 2.x) + bcrypt + 6-tier RBAC                  │
-│  PostgreSQL 16: users · audit_logs · simulation_history · notifications    │
-└───────────────────────────────┬────────────────────────────────────────────┘
-                                │  JSON/HTTP — no websockets
-                                ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  React 18  (frontend/src/ — Vite 5, port 5173)                             │
-│  19 pages — Zustand: demoStore · themeStore — no Redux                     │
-│  Pure SVG charts — hand-coded, no chart library dependency                 │
-│  CSS: inline React.CSSProperties + design token vars — no Tailwind         │
+│  React 18 + TypeScript  (frontend/src/ — Vite dev server, port 3000)       │
+│  19 pages · Zustand demoStore · hand-coded SVG charts · inline styles      │
 └────────────────────────────────────────────────────────────────────────────┘
-                                │
-                    ┌───────────┴───────────┐
-                    ▼                       ▼
-┌──────────────────────────┐   ┌────────────────────────────────────────────┐
-│  Ollama (local, port 11434)│   │  External integrators (via /api/v1/)       │
-│  mistral:7b-instruct       │   │  Python SDK · JS SDK · 4 Web Components    │
-│  Zero PII in any prompt    │   │  Webhook fan-out to registered endpoints   │
-│  Deterministic fallback    │   │  Token-bucket rate limiting (in-process)   │
-│  when Ollama unavailable   │   │  HMAC-SHA256 payload signing               │
-└──────────────────────────┘   └────────────────────────────────────────────┘`
+
+Persistence in this release: decision_rooms.json (Decision Room sessions),
+audit_logs/audit.jsonl (audit module), PostgreSQL schema for the pipeline.
+Optional local Ollama (mistral:7b-instruct) for narratives, with a deterministic
+template fallback. Outbound calls: registered webhook URLs and local Ollama only.`
         }</div>
 
         <div style={lbl}>Repository layout (abridged)</div>
         <div style={mono}>{
-`employee-impact-budget-optimizer/
+`eibo/
 ├── backend/
 │   ├── main.py                        # FastAPI app, CORS, 19 router registrations
-│   ├── routers/
-│   │   ├── dashboard.py  simulation.py  predictive.py  forecast.py
-│   │   ├── compensation.py  knowledge.py  mobility.py  fairness.py
-│   │   ├── decision_room.py  resilience.py  ld.py  narrative.py
-│   │   ├── ohi.py  pulse.py  notifications.py  admin.py
-│   │   ├── api_keys.py  webhooks.py    # Infra — API key + webhook mgmt
-│   │   └── v1.py                      # Public versioned API (/api/v1/*)
+│   ├── routers/                       # one file per capability, plus v1 / api_keys / webhooks
 │   └── services/
-│       ├── data_service.py            # DemoGenerator wrapper (lru_cache)
-│       ├── compensation_service.py    # OLS pay equity, comp-ratio, ROI
+│       ├── data_service.py            # org cache, dashboard, simulation (ILP), forecast
+│       ├── scoring.py                 # shared impact scoring (calls models/)
+│       ├── compensation_service.py    # comp-ratio, OLS-adjusted gaps, retention ROI
 │       ├── knowledge_service.py       # SKH detection, 23 domains, transfer roadmap
-│       ├── mobility_service.py        # Career paths, stagnation, succession depth
+│       ├── mobility_service.py        # career paths, stagnation, succession depth
 │       ├── fairness_service.py        # EEOC 4/5ths, chi-square, counterfactual
-│       ├── decision_room_service.py   # Session lifecycle, conflict resolution
+│       ├── decision_room_service.py   # session lifecycle, conflict resolution
 │       ├── resilience_service.py      # 6-dim score, cascade simulation
 │       ├── ld_service.py              # ILP training allocation, Pareto sweep
 │       ├── narrative_service.py       # Ollama wrapper + deterministic fallback
-│       ├── ohi_service.py             # 6-dimension OHI, 24-month series, benchmarks
+│       ├── ohi_service.py             # 6-dimension OHI, 24-month series
 │       ├── pulse_service.py           # IsolationForest + CUSUM + 6-signal series
 │       ├── api_key_service.py         # SHA-256 hashing, token-bucket rate limiting
-│       └── webhook_service.py         # HMAC-SHA256 signing, async fan-out delivery
+│       └── webhook_service.py         # HMAC-SHA256 signing, async delivery
+├── models/ forecasting/ optimization_engine/ strategic_planner/   # analytics library
+├── auth/ audit/ notifications/ workflows/ integration_hub/ health/ # enterprise modules
+├── data_pipeline/                     # Bronze → Silver → Gold, schema.sql
+├── mcp_server/                        # MCP server for LLM clients
 ├── sdk/
-│   ├── python/eibo_client.py          # stdlib-only typed client
-│   └── js/eibo-client.js              # ESM module, camelCase mapping
+│   ├── python/eibo_client.py          # stdlib-only client
+│   └── js/eibo-client.js              # ESM client
 └── frontend/src/
-    ├── App.tsx                        # Page union type + routing switch
-    ├── pages/                         # 19 pages (InfoPage through PulsePage)
-    ├── components/Nav.tsx             # Sticky nav — all 19 pages addressable
-    ├── services/api.ts                # Typed fetch wrappers for all endpoints
+    ├── App.tsx                        # page union type + routing switch
+    ├── pages/                         # 19 pages
+    ├── components/Nav.tsx             # grouped navigation
+    ├── services/api.ts                # typed fetch wrappers
     └── stores/demoStore.ts            # Zustand: scenario, size, demo flag`
         }</div>
 
@@ -561,25 +534,25 @@ function EngineeringView() {
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           {[
-            { layer: 'Runtime',        pkg: 'Python 3.11+',                 why: 'Match-statement RBAC dispatch; faster CPython startup vs 3.10; tomllib in stdlib.' },
-            { layer: 'API',            pkg: 'FastAPI 0.111 + uvicorn',       why: 'ASGI async by default; Pydantic v2 response models with runtime type checking; auto OpenAPI docs.' },
-            { layer: 'Frontend',       pkg: 'React 18 + TypeScript 5.4',     why: 'Concurrent rendering (useTransition) for heavy simulation state; strict mode + noUnusedLocals enforced.' },
-            { layer: 'Build',          pkg: 'Vite 5',                        why: 'ESM-native dev server; < 300ms HMR; zero-config TypeScript; production bundle with code splitting.' },
-            { layer: 'State',          pkg: 'Zustand 4',                     why: 'Flat store, no boilerplate, no context providers. demoStore (scenario/size/demo) + themeStore.' },
-            { layer: 'OLAP',           pkg: 'DuckDB 0.10 (in-process)',      why: 'Columnar, vectorised engine — no network overhead. 50K-row GROUP BY in < 100ms without indexing.' },
-            { layer: 'Persistence',    pkg: 'PostgreSQL 16 + psycopg2',      why: 'ACID for audit logs (append-only), user accounts, simulation history. DuckDB is read-only at runtime.' },
-            { layer: 'Optimisation',   pkg: 'PuLP 2.8 + CBC solver',         why: 'Open-source LP/ILP. CBC solves 5K-variable binary problems in < 2s. GLPK swappable.' },
-            { layer: 'ML',             pkg: 'XGBoost 2.0 + scikit-learn',    why: 'GBDT for attrition classification. imbalanced-learn SMOTE for minority class oversampling.' },
-            { layer: 'Explainability', pkg: 'SHAP 0.45',                     why: 'TreeExplainer for XGBoost; O(TLD) complexity. Required on every prediction — not optional per design.' },
-            { layer: 'Forecasting',    pkg: 'Prophet 1.1',                   why: 'Handles annual + quarterly seasonality without manual feature engineering. NumPy polyfit fallback.' },
-            { layer: 'Simulation',     pkg: 'NumPy 1.26',                    why: 'Vectorised Monte Carlo draws (np.random.binomial) across 2,000 paths × N employees. Pulse signal array (90 × N × 6) also fully vectorised.' },
-            { layer: 'Graph',          pkg: 'NetworkX 3.3',                  why: 'Betweenness centrality via Brandes algorithm O(VE). Communities by NetworkX greedy modularity (label propagation above 1,000 people); no python-louvain dependency.' },
-            { layer: 'Anomaly',        pkg: 'scikit-learn IsolationForest',  why: 'Pulse monitoring: scores each person\'s drift from their own baseline; decision_function inverted to a [0,1] anomaly score. No PyOD dependency.' },
-            { layer: 'Statistics',     pkg: 'SciPy 1.12',                    why: 'OLS regression for pay equity residuals (stats.linregress). Chi-square for EEOC disparate-impact significance testing.' },
-            { layer: 'Local LLM',      pkg: 'Ollama (mistral:7b-instruct)',   why: 'Decision narrative generation — zero PII in prompts. 30s hard timeout; deterministic template fallback if unavailable. No cloud API.' },
-            { layer: 'HTTP client',    pkg: 'httpx 0.27',                    why: 'Async webhook fan-out delivery. Replaces requests for async contexts without adding aiohttp.' },
-            { layer: 'Auth',           pkg: 'PyJWT 2.8 + bcrypt',            why: 'Stateless JWT with RS256 signing; bcrypt cost factor 12 for stored credentials.' },
-            { layer: 'Containers',     pkg: 'Docker Compose 2.27',           why: 'Three-service topology: postgres / backend / frontend. No Kubernetes needed for single-node.' },
+            { layer: 'Runtime',        pkg: 'Python 3.11',                  why: 'Backend image is python:3.11-slim; CI runs the test suite on it.' },
+            { layer: 'API',            pkg: 'FastAPI ≥ 0.135 + uvicorn',     why: 'ASGI; Pydantic models validate every request (scenario A/B/C, size small/medium/large); auto OpenAPI docs.' },
+            { layer: 'Frontend',       pkg: 'React 18 + TypeScript 5.5',     why: 'tsc --noEmit runs in CI; the production build runs tsc before vite build.' },
+            { layer: 'Build',          pkg: 'Vite 5',                        why: 'ESM-native dev server; /api proxied to the backend on port 8000.' },
+            { layer: 'State',          pkg: 'Zustand 4',                     why: 'One flat store (demoStore: scenario, size, demo flag). No Redux, no context providers.' },
+            { layer: 'OLAP',           pkg: 'DuckDB ≥ 0.10',                 why: 'Used by the Gold layer of the data pipeline (data_pipeline/gold_aggregate.py). Not in the web request path.' },
+            { layer: 'Persistence',    pkg: 'PostgreSQL 16 + psycopg2',      why: 'Schema for the pipeline tables and an audit_log table (data_pipeline/schema.sql). Decision Rooms are stored in a JSON file.' },
+            { layer: 'Optimisation',   pkg: 'PuLP 2.x + CBC solver',         why: 'Open-source ILP. The simulation solve is time-limited to 8 seconds; a greedy heuristic is used only if PuLP is not installed.' },
+            { layer: 'ML',             pkg: 'XGBoost ≥ 2.0 + scikit-learn',  why: 'Attrition classifier with SMOTE (imbalanced-learn), trained only when at least 20 labelled departures exist.' },
+            { layer: 'Explainability', pkg: 'SHAP ≥ 0.44',                   why: 'TreeExplainer for the trained XGBoost model. In heuristic mode the drivers are illustrative.' },
+            { layer: 'Forecasting',    pkg: 'Prophet ≥ 1.1',                 why: 'Yearly seasonality plus a custom quarterly term. NumPy polyfit fallback when Prophet is unavailable or fails.' },
+            { layer: 'Simulation',     pkg: 'NumPy',                         why: 'Vectorised Monte Carlo: 2,000 paths × employees × 12 months. Pulse signal array (90 × N × 6) also vectorised.' },
+            { layer: 'Graph',          pkg: 'NetworkX ≥ 3.2',                why: 'Betweenness centrality via Brandes algorithm O(VE). Communities by NetworkX greedy modularity (label propagation above 1,000 people); no python-louvain dependency.' },
+            { layer: 'Anomaly',        pkg: 'scikit-learn IsolationForest',  why: 'Pulse monitoring: scores each person\'s drift from their own baseline; decision_function inverted to a [0,1] anomaly score. (pyod is listed in requirements.txt but not used.)' },
+            { layer: 'Statistics',     pkg: 'SciPy ≥ 1.12',                  why: 'Chi-square (chi2_contingency) for EEOC disparate-impact significance. Pay-equity OLS uses numpy lstsq.' },
+            { layer: 'Local LLM',      pkg: 'Ollama (mistral:7b-instruct)',   why: 'Decision narrative generation; model name configurable (OLLAMA_MODEL). 30s timeout; deterministic template fallback if unavailable. No cloud API.' },
+            { layer: 'HTTP client',    pkg: 'httpx ≥ 0.27',                  why: 'Async webhook delivery.' },
+            { layer: 'Access control', pkg: 'auth/rbac.py',                  why: 'Six-tier role model with department scope and salary masking. API keys are random tokens stored as SHA-256 hashes. No JWT or password hashing in this release.' },
+            { layer: 'Containers',     pkg: 'Docker Compose',                why: 'postgres, backend and frontend (nginx) services, plus an optional pgAdmin under the dev profile.' },
           ].map(({ layer, pkg, why }) => (
             <div key={layer} style={{ display: 'grid', gridTemplateColumns: '120px 240px 1fr', gap: 16, padding: '11px 18px', background: 'var(--white)', borderRadius: 6, border: '1px solid var(--primary-10)', alignItems: 'start' }}>
               <span style={{ fontFamily: 'var(--fb)', fontSize: 9, fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--mid)', paddingTop: 2 }}>{layer}</span>
@@ -602,87 +575,74 @@ function EngineeringView() {
           <div style={algTitle}>1 — Impact Score  (backend/models/impact_scorer.py)</div>
           <div style={lbl}>Composite formula</div>
           <div style={mono}>{
-`impact_score_i = clamp(round(
-    0.40 × kpi_percentile_i          ← percentile rank within (role, seniority_band) cohort
-  + 0.30 × betweenness_norm_i        ← graph centrality, normalised 0–100
-  + 0.20 × skill_criticality_i       ← rarity of primary skill across current workforce
-  + 0.10 × replacement_cost_norm_i   ← (time_to_fill × daily_rate) / org_max_replacement_cost
-), 0, 100)
+`impact_score_i = 100 × (0.40 × kpi_i + 0.30 × network_i + 0.20 × skills_i + 0.10 × cost_i)
 
-kpi_percentile_i        = percentile_rank(kpi_score_i, cohort=(role, seniority_band))
-skill_criticality_i     = 100 × (1 − count_employees_with_skill_i / total_employees)
-replacement_cost_norm_i = (salary_i × 0.50 + fixed_recruit_cost) / max_replacement_cost_org
+kpi_i      = 0.65 × (latest_kpi − 1) / 4  +  0.35 × sigmoid(10 × kpi_trend_i)      KPI scale 1–5
+network_i  = combined centrality ∈ [0, 1]   (degree, betweenness, eigenvector, PageRank)
+skills_i   = 0.65 × skill_criticality_i  +  0.35 × knowledge_uniqueness_i
+cost_i     = 1.30 × salary_i / department_median_salary, divided by the organization maximum
 
-Weight vector (0.40 / 0.30 / 0.20 / 0.10) is configurable per deployment in config.yaml.
-Scores are recomputed on every data refresh — not cached between sessions.`
+The weights are module constants (_W_KPI, _W_NETWORK, _W_SKILLS, _W_COST).
+The web app computes the scores once per (scenario, size) and caches them.`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
-            The 0.50 replacement cost multiplier covers recruiter fees, time-to-productivity ramp, and interim contractor cost. A $140K employee at impact score 88 and a $95K employee at impact score 31 are not equivalent budget line items even though the salary gap suggests otherwise — the score makes the cost-versus-structural-value trade-off explicit at the individual level.
+            The cost component is a replacement-cost factor: salary relative to the department median, so that people who are expensive to replace within their department score higher. A $140K employee at impact score 88 and a $95K employee at impact score 31 are not equivalent budget line items even though the salary gap suggests otherwise — the score makes the cost-versus-structural-value trade-off explicit at the individual level.
           </p>
         </div>
 
         {/* 3b: ILP */}
         <div style={algCard}>
-          <div style={algTitle}>2 — Budget Optimisation — Integer Linear Programme  (backend/models/budget_optimizer.py)</div>
+          <div style={algTitle}>2 — Budget Optimisation — Integer Linear Programme  (backend/services/data_service.py)</div>
           <div style={lbl}>Complete PuLP / CBC formulation</div>
           <div style={mono}>{
 `Variables:  x_i ∈ {0, 1}  for each employee i  (1 = retained in simulation)
 
-Maximise:   Σ_i  impact_score_i · x_i
+Maximise:   Σ_i  (impact_percentile_i − λ) · x_i
+            impact_percentile_i ∈ [0, 100], ranked over the whole organization
+            λ = headcount cost per person kept, default 10 (same units as the percentile)
 
 Subject to:
-  [Budget]       Σ_i  annual_cost_i · x_i  ≤  available_budget
-  [Leadership]   ∀ team t:  Σ_{i ∈ t, is_leader_i = true}  x_i  ≥  1
-  [Skill cover]  ∀ s ∈ critical_skills:  Σ_{i: s ∈ skills_i}  x_i  ≥  1
-  [Force-keep]   ∀ i ∈ forced_retain:    x_i = 1
-  [Force-out]    ∀ i ∈ forced_exclude:   x_i = 0
+  [Budget]       Σ_i  cost_i · x_i  ≤  budget_pct × current total budget
+  [Leadership]   ∀ team t with an available leader:  Σ_{i ∈ t, leader}  x_i  ≥  1     (toggle)
+  [Skill cover]  ∀ critical skill s with an available holder:  Σ_{i has s}  x_i  ≥  1   (toggle)
+  [Force-keep]   ∀ i ∈ force_retain:  x_i = 1
+  [Force-out]    ∀ i ∈ exclude:       x_i = 0
 
-annual_cost_i = salary_i + benefits_loading_i
-benefits_loading default = 0.25 × salary_i  (configurable)
-
-Solver: CBC (COIN-OR Branch and Cut)
-Typical solve time: < 2s for N = 5,000
-LP relaxation bound reported alongside integer solution as optimality gap`
+Solver: CBC (COIN-OR Branch and Cut) through PuLP, timeLimit = 8 s per solve
+If constraints cannot all be met, the response says which ones conflict.
+If PuLP is not installed, a greedy heuristic is used instead.`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
-            Force-keep and force-exclude constraints encode manager overrides. Each override writes an audit record (user, role, timestamp, justification text) before the constraint is applied to the model. The optimality gap — the difference between the LP bound and the integer solution — is typically &lt; 0.1% for workforce-scale problems, confirming that the CBC solution is effectively optimal.
+            Maximising rank percentiles rather than raw scores keeps the objective from favouring whoever has the highest absolute score, and the fixed cost per person means a person ranked below the headcount cost is kept only when a constraint or an override requires it, even if budget remains. Force-keep and force-exclude encode manager overrides.
           </p>
         </div>
 
         {/* 3c: Attrition */}
         <div style={algCard}>
-          <div style={algTitle}>3 — Attrition Risk Classifier  (backend/models/attrition_model.py)</div>
+          <div style={algTitle}>3 — Attrition Risk Classifier  (models/attrition_predictor.py)</div>
           <div style={lbl}>Training pipeline</div>
           <div style={mono}>{
-`1. Feature engineering (per employee):
-     comp_ratio        = salary_i / estimated_market_rate_i
-     perf_slope        = OLS slope of kpi_score over last 4 quarters
-     tenure_milestone  = min(|tenure_years − {3, 5, 10}|)  ← proximity to known departure peaks
-     engagement_proxy  = f(calendar_density, cross_team_interaction_count)
-     market_demand_idx = role-level external job posting volume (normalised 0–100)
+`Mode selection:
+  ≥ 20 labelled departures  →  trained mode (steps below)
+  otherwise                 →  documented heuristic: weights on compensation versus peers,
+                               KPI trend (0.25), tenure (0.15) and related terms.
+  The demo data has no labelled departures, so the web app runs the heuristic and
+  the drivers it shows are illustrative.
 
-2. Class imbalance — SMOTE (k=5 neighbours) on training split only
-     Typical base attrition rate 8–15 %  →  significant skew without oversampling
+Trained mode:
+1. Inputs: employee table, performance history, network centrality, impact scores
+2. Class imbalance: SMOTE on the training data, k_neighbors = min(5, positives − 1)
+3. Classifier: XGBoost
+     n_estimators=150, max_depth=4, learning_rate=0.1
+4. Calibration: CalibratedClassifierCV(method="sigmoid", cv=3)   ← Platt scaling
+5. Explainability: SHAP TreeExplainer
+     top_driver_i = argmax |shap_values[i]|
+6. Cross-validated ROC-AUC is reported with the fitted model (0.0 in heuristic mode)
 
-3. Classifier: XGBoost 2.0
-     n_estimators=400, max_depth=5, learning_rate=0.05
-     subsample=0.8, colsample_bytree=0.8
-     objective=binary:logistic, eval_metric=auc
-
-4. Calibration: Platt scaling
-     LogisticRegression fit on validation-fold XGBoost raw probability output
-     Converts uncalibrated probability to P(voluntary departure in 12 months)
-
-5. Explainability: SHAP TreeExplainer (mandatory)
-     shap_values[i]   →  per-employee feature contribution vector
-     top_driver_i     = argmax |shap_values[i]|  →  surfaced in UI alongside score
-     UI will not render an attrition score without a top driver
-
-Output: attrition_risk_i ∈ [0, 100]  (calibrated probability × 100)
-Target: AUC > 0.78 on held-out test fold`
+Output: attrition risk per employee (calibrated probability in trained mode)`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
-            The model is retrained on each quarterly data refresh. Calibration quality should be validated against observed departure rates after each cycle; the Platt scaler can drift if the base attrition rate shifts substantially due to restructuring or labour market conditions.
+            Nothing in the repository schedules retraining; the model is fitted when it is called with labelled data. Calibration quality should be validated against observed departure rates after each fit; the Platt scaler can drift if the base attrition rate shifts substantially due to restructuring or labour market conditions.
           </p>
         </div>
 
@@ -716,69 +676,61 @@ Community detection (NetworkX):
   Employees whose community ≠ formal department are flagged for review`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
-            Graph quality is a direct function of collaboration data coverage. With calendar and communication integration, centrality reflects actual information flow. Without it, the graph falls back to org-chart proximity (direct and second-degree reporting relationships), which undercounts real connectors and should be treated as a weaker signal.
+            Graph quality is a direct function of collaboration data coverage. The demo generator produces a synthetic collaboration graph; a real deployment must supply calendar or communication metadata, and centrality is only as good as that input.
           </p>
         </div>
 
         {/* 3e: Prophet */}
         <div style={algCard}>
-          <div style={algTitle}>5 — Budget Forecasting — Facebook Prophet  (backend/models/forecasting.py)</div>
+          <div style={algTitle}>5 — Budget Forecasting — Facebook Prophet  (forecasting/budget_forecaster.py)</div>
           <div style={lbl}>Decomposition model</div>
           <div style={mono}>{
-`y(t) = trend(t) + seasonality_annual(t) + seasonality_quarterly(t) + ε(t)
+`y(t) = trend(t) + seasonality_yearly(t) + seasonality_quarterly(t) + ε(t)
 
-trend(t):               piecewise linear with automatic changepoint detection
-                        changepoint_prior_scale = 0.05  (moderate flexibility)
+Prophet(yearly_seasonality=True, weekly_seasonality=False, daily_seasonality=False,
+        interval_width=0.80, uncertainty_samples=500)
+add_seasonality("quarterly", period=91.25, fourier_order=5)     ← custom term
+fit(iter=300)
 
-seasonality_annual:     Fourier series, order = 10
-                        Captures year-end salary cycles, annual review periods
+Uncertainty bands:
+  80% CI:  yhat_lower_80 / yhat_upper_80   Prophet's interval
+  95% CI:  yhat_lower_95 / yhat_upper_95   2.5th / 97.5th percentiles of predictive samples
 
-seasonality_quarterly:  Fourier series, order = 5  (custom — not Prophet default)
-                        Captures Q1 hiring spikes, Q3 budget freeze patterns
-
-Uncertainty intervals:
-  80% CI:  yhat_lower_80 / yhat_upper_80   primary planning band
-  95% CI:  yhat_lower_95 / yhat_upper_95   tail risk band
-  Method:  uncertainty_samples = 1000 (Prophet internal Monte Carlo)
-
-Input:    24 months historical payroll  →  12-month forward forecast
-          Run separately per department and for org-wide total
-Fallback: numpy.polyfit(degree=1) if historical data < 2 full seasonal cycles
-          Fallback produces point forecast only — no confidence bands; flagged in UI
-
-Target:   MAPE < 15% at 3-month horizon on held-out validation fold`
+Input:    monthly payroll history  →  forward forecast (forecast_months, default 12)
+          Run separately per department and for the organization total
+Fallback: numpy.polyfit(degree=1) when Prophet is unavailable or fails;
+          bands are then ±1.28σ (80%) and ±1.96σ (95%) of the residuals`
           }</div>
         </div>
 
         {/* 3f: Monte Carlo */}
         <div style={algCard}>
-          <div style={algTitle}>6 — Monte Carlo Stress Test  (backend/models/monte_carlo.py)</div>
+          <div style={algTitle}>6 — Monte Carlo Stress Test  (forecasting/monte_carlo.py)</div>
           <div style={lbl}>Simulation parameters</div>
           <div style={mono}>{
 `n_simulations = 2,000  (each is an independent 12-month path)
 
 Per simulation k, per employee i, per month m:
-  departure_event_ikm ~ Bernoulli(p_i / 12)      ← monthly departure probability draw
-  p_i = attrition_risk_i / 100                   ← calibrated XGBoost output
+  departs_ikm  =  U(0,1) < p_i                    ← monthly departure probability
+  p_i = 0.005 + 0.045 × attrition_risk_i / 100    ← 0.5% to 5% a month
+  A departed employee costs nothing in later months (no backfill is modelled).
 
-  If departure_event_ikm = 1:
-    replacement_cost_im = salary_i × REPLACEMENT_MULTIPLIER + seasonal_spike_m
-    REPLACEMENT_MULTIPLIER = 0.25  (configurable in monte_carlo.py)
-    seasonal_spike_m:  +5% in January (Q1 hiring market), +10% in September
+Cost inputs are MONTHLY (annual salary / 12):
+  spend_km = Σ_i monthly_cost_i × inflation_m × noise_ikm × (still employed)  +  replacement_km
+  inflation_m:   3% a year, compounded monthly
+  noise_ikm:     N(1, 0.01) per employee per month
+  replacement:   departures this month × average annual cost × 0.25
+                 (replacement_cost_multiplier)
+  seasonality by calendar month:  December × 1.08,  June and July × 1.02
 
-Monthly cost for simulation k:
-  C_km = Σ_i [ (salary_i / 12) × (1 − departed_ik_cumulative) + replacement_cost_im ]
+Output across the 2,000 paths:
+  P10, P50, P90 and mean per month  ·  budget line  ·  overspend probability
+  (fraction of paths with spend above budget in at least one month)
 
-Output aggregated across 2,000 simulations:
-  P10_m, P50_m, P90_m   fan chart percentile bands per month
-  budget_line_m          approved monthly budget (input parameter)
-  exceedance_prob_m      fraction of 2,000 simulations where C_km > budget_line_m
-
-Implementation: fully vectorised via NumPy
-  draws shape: (n_simulations, n_employees, 12)  →  np.random.binomial(1, p/12, shape)`
+Implementation: vectorised NumPy, draws of shape (n_simulations, 12, n_employees)`
           }</div>
           <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', lineHeight: 1.75, margin: '4px 0 0' }}>
-            The 0.25 replacement multiplier is conservative; literature estimates range from 0.5× (entry-level) to 2× (senior/specialist). Adjust <code style={inlineCode}>REPLACEMENT_MULTIPLIER</code> before production deployment. The exceedance probability — the fraction of 2,000 simulations where cost exceeds budget in at least one month — is the single most actionable output for a contingency reserve conversation with Finance.
+            The 0.25 replacement multiplier is conservative; literature estimates range from 0.5× (entry-level) to 2× (senior/specialist). Adjust <code style={inlineCode}>replacement_cost_multiplier</code> before production deployment. The overspend probability — the fraction of 2,000 simulations where cost exceeds budget in at least one month — is the single most actionable output for a contingency reserve conversation with Finance.
           </p>
         </div>
 
@@ -787,24 +739,24 @@ Implementation: fully vectorised via NumPy
           <div style={algTitle}>7 — Pay Equity Regression  (backend/services/compensation_service.py)</div>
           <div style={lbl}>OLS model and residual interpretation</div>
           <div style={mono}>{
-`salary_i = β₀ + β₁·seniority_rank_i + β₂·dept_dummy_i + ε_i
+`Within each department:   salary_i = β₀ + β₁·seniority_rank_i + ε_i      (numpy lstsq)
 
   seniority_rank:   junior=0, mid=1, senior=2, lead=3, director=4, exec=5
-  dept_dummy:       one-hot encoded department (k-1 dummies, reference = Engineering)
-  ε_i (residual):   unexplained salary variation after controlling for seniority + dept
+  ε_i (residual):   salary variation unexplained by seniority in the department
+  The adjusted gap compares residuals between the synthetic proxy groups.
 
 comp_ratio_i = salary_i / market_median(dept_i, seniority_i)
   Below Market  if comp_ratio_i < 0.85
   At Market     if 0.85 ≤ comp_ratio_i ≤ 1.15
   Above Market  if comp_ratio_i > 1.15
 
-retention_roi_i = replacement_cost_i − correction_cost_i
-  replacement_cost_i  = salary_i × 0.50 + fixed_recruit_cost
-  correction_cost_i   = max(0, market_median_i − salary_i)
+Retention ROI (employees meaningfully below market):
+  replacement_cost_i  = salary_i × 0.50   (benchmark)
+  correction_cost_i   = market_median_i − salary_i
+  roi_i               = replacement_cost_i / correction_cost_i
 
-Implementation: scipy.stats.linregress on (seniority_rank, salary) per department
-Residual ε_i > 0 → paid above expectation for cohort
-Residual ε_i < 0 → paid below expectation for cohort (structural gap candidate)`
+Residual ε_i > 0 → paid above expectation for the cohort
+Residual ε_i < 0 → paid below expectation for the cohort (structural gap candidate)`
           }</div>
         </div>
 
@@ -853,7 +805,7 @@ Adjusted attrition risk:
           <div style={mono}>{
 `EEOC 4/5ths (80%) adverse impact rule:
   For each (protected group g, model output m):
-    selection_rate_g  = P(outcome_i > threshold | group_i = g)
+    selection_rate_g  = P(top 40% by the model output | group_i = g)
     reference_rate    = max selection rate across all groups
     impact_ratio_g    = selection_rate_g / reference_rate
     adverse_impact    = impact_ratio_g < 0.80
@@ -864,11 +816,12 @@ Chi-square significance test  (scipy.stats.chi2_contingency):
   α = 0.05; p < α → statistically significant disparity
 
 Counterfactual fairness test:
-  For each protected attribute a and a sample of 200 employees:
+  For each protected attribute a, on a sample of 30 employees (seeded):
     flip attribute a on employee i → recompute model score
     Δscore_i = score(flipped) − score(original)
-    Report: mean(Δscore), 95% CI via bootstrap (n=1000)
-    Flag if |mean(Δscore)| > 2.0 points
+    Report: mean(Δscore), 95% CI = mean ± 1.96 × standard error
+    Counted as fair if the CI contains 0 or |mean(Δscore)| < 0.5 points
+    (the scores do not use protected attributes as inputs, so Δ is 0 by construction)
 
 Model outputs audited:  impact_score · attrition_risk · simulated_retention_selection
 Protected dimensions:   gender · age_bracket · ethnicity_proxy
@@ -883,23 +836,19 @@ All groups are synthetic proxies — no real demographic data used or inferred`
           <div style={mono}>{
 `Variables:  y_{i,t} ∈ {0, 1}  — 1 if employee i is assigned to program t
 
-Maximise:   Σ_{i,t}  y_{i,t} · [w_impact · Δimpact_{i,t}
-                                + w_attrition · Δattrition_{i,t}
-                                + w_proficiency · Δproficiency_{i,t}]
-            w_impact=0.50, w_attrition=0.30, w_proficiency=0.20
+Maximise:   Σ_{i,t}  y_{i,t} · [ 0.7 · Δimpact_{i,t} + 8 · Δattrition_{i,t} ]
 
 Subject to:
-  [Budget]    Σ_{i,t}  y_{i,t} · cost_t  ≤  ld_budget
-  [Capacity]  ∀ t:  Σ_i  y_{i,t}  ≤  capacity_t
-  [One prog]  ∀ i:  Σ_t  y_{i,t}  ≤  1
+  [Budget]      Σ_{i,t}  y_{i,t} · cost_t  ≤  ld_budget
+  [Per person]  ∀ i:  Σ_t  y_{i,t}  ≤  max_per_employee
+  [Gaps]        ∀ program t that closes a critical skill gap:  Σ_i y_{i,t} ≥ 1   (optional)
 
-Δimpact_{i,t}     = program_impact_delta_t × learning_velocity_i
-learning_velocity_i inferred from:  junior→0.6, mid→0.8, senior→1.0, lead→0.9, exec→0.7
-Δattrition_{i,t}  = program_attrition_reduction_t × (attrition_risk_i / 100)
+learning_velocity_i by seniority (plus seeded noise, clipped to 0.3–1.0):
+  junior 0.85 · mid 0.90 · senior 0.80 · lead 0.72 · director 0.65 · exec 0.55
+Catalog: 15 programs in 5 tracks, each with cost, duration, proficiency gain and capacity
 
-Pareto sweep:  total_budget varied; ld_budget ∈ [0, total_budget] in 20 steps
-               reports (retention_score, ld_return) frontier
-Capped at top 150 employees by attrition risk to keep solve time < 3s`
+Pareto sweep: splits a total budget between retention and L&D and
+              reports the frontier of (retention score, L&D return)`
           }</div>
         </div>
 
@@ -912,22 +861,19 @@ Capped at top 150 employees by attrition risk to keep solve time < 3s`
   Examples:  legacy_system_arch=0.95, hipaa_integration=0.90,
              production_runbooks=0.88, client_relationships=0.85
 
-Domain assignment probability for employee i:
-  P(domain d | employee i) = base_prob + affinity_bonus
-  base_prob  = 0.12 (all employees)
-  affinity_bonus = 0.35 if department_i ∈ domain_d.affinity_departments
-
-knowledge_loss_score_i = Σ_d  c_d × owns(i, d) × (1 − has_backup_d)
-  has_backup_d = 1 if count(owners of d) > 1 else 0
-  Employees with knowledge_loss_score > 0.5 flagged as high-knowledge-loss risk
+Ownership: each employee owns domain d with a higher probability when the
+  employee's department is in the domain's affinity set; proficiency is drawn
+  around a base set by seniority.  "Qualified" = proficiency above a threshold.
 
 Single-Knowledge-Holder (SKH):
-  skh_flag_d = (count_owners_d == 1)
+  skh_flag_d = (number of qualified holders of d == 1)
 
-Transfer roadmap for employee i (top 5 successors per domain):
-  successor_score_j = skill_overlap(j, domain_d) + (1 − attrition_risk_j)
-  estimated_transfer_hours = criticality_d × 40  (configurable)
-  estimated_transfer_cost  = estimated_transfer_hours × $150/hr`
+knowledge_loss_score_i = Σ_{d owned by i}  c_d × max(0, 1 − coverage_after_d)
+  coverage_after_d = min(other qualified holders of d / full_coverage, 1)
+  Normalised to 0–100 across the organization
+
+Transfer roadmap: the 20 domains with the highest concentration risk;
+  estimated transfer time = proficiency gap × 3 months`
           }</div>
         </div>
 
@@ -938,28 +884,21 @@ Transfer roadmap for employee i (top 5 successors per domain):
           <div style={mono}>{
 `OHI = Σ_d  weight_d × sub_score_d   ∈ [0, 100]
 
-Sub-dimension computation:
-  financial_health (20%):
-    = clamp(100 × (1 − budget_variance) × compensation_leverage, 0, 100)
-  talent_risk (20%):
-    = 100 − (attrition_concentration × critical_role_exposure)
-  knowledge_resilience (20%):
-    = 100 × (1 − fraction_skh_domains) × transfer_progress
-  leadership_pipeline (15%):
-    = 100 × ready_now_count / required_leaders
-  compensation_equity (15%):
-    = 100 × (1 − mean_absolute_equity_gap)
-  collaboration_density (10%):
-    = 100 × mean_betweenness_norm_all_employees
+  financial_health       20%    cost efficiency 45% + budget predictability 35% + benefits 20%
+  talent_risk            20%    built from the share of people with attrition risk ≥ 0.6
+  knowledge_resilience   20%
+  leadership_pipeline    15%
+  compensation_equity    15%
+  collaboration_density  10%    nexus, team, department and span-of-control components
+  (the component formulas are in backend/services/ohi_service.py)
 
-24-month time series:  base OHI evolved with AR(1) noise + annotated events
-6-month forecast:      numpy.polyfit(degree=1) on last 12 months → extrapolated
-Industry benchmarks:   P25/P50/P75 generated from rng.normal(base_ohi, σ_peer)
+24-month series:   synthetic biased random walk around the current OHI, with annotated events
+6-month forecast:  extrapolates the recent slope, with widening uncertainty
+Industry benchmarks: synthetic P25 / P50 / P75 peer distribution
 
 Decision impact preview:
-  For budget retention at [60%, 70%, 80%, 90%] of total payroll:
-    recalculate talent_risk and knowledge_resilience sub-scores
-    report ΔOHI relative to baseline`
+  For retention levels 50%, 60%, …, 100% of headcount, keep the top people by impact score,
+  recompute the OHI, and report the change relative to baseline`
           }</div>
         </div>
 
@@ -971,47 +910,43 @@ Decision impact preview:
           All routes — method, path, minimum role, response shape
         </h2>
         <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', maxWidth: 700, lineHeight: 1.8, marginBottom: 24 }}>
-          Internal API prefixed <code style={inlineCode}>/api</code> — JWT + RBAC. Public API at <code style={inlineCode}>/api/v1/</code> — Bearer token (scoped API key). All GET routes accept <code style={inlineCode}>scenario</code>, <code style={inlineCode}>size</code>, <code style={inlineCode}>demo</code> query params.
+          Internal API prefixed <code style={inlineCode}>/api</code> — open in this demo release (no authentication). Public API at <code style={inlineCode}>/api/v1/</code> — Bearer token (scoped API key). Data routes take <code style={inlineCode}>scenario</code> (A/B/C) and <code style={inlineCode}>size</code> (small/medium/large) query params.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           {[
-            { method: 'GET',  path: '/api/dashboard',                 role: 'Analyst',  desc: 'Impact scores, attrition risk, budget vs actual, Nexus flags — all employees in RBAC scope' },
-            { method: 'GET',  path: '/api/simulation',                role: 'Analyst',  desc: 'Current scenario state: retained/excluded sets, total impact score, budget utilisation %' },
-            { method: 'POST', path: '/api/simulation/run',            role: 'Analyst',  desc: 'Body: {budget, forced_retain[], forced_exclude[]} → ILP result + optimality gap' },
-            { method: 'POST', path: '/api/simulation/override',       role: 'Manager',  desc: 'Body: {employee_id, action, justification} → audit entry + updated scenario state' },
-            { method: 'GET',  path: '/api/predictive',                role: 'Analyst',  desc: 'Attrition risk score + SHAP top driver per employee; department filter applied by RBAC' },
-            { method: 'GET',  path: '/api/forecast/budget',           role: 'Analyst',  desc: 'Prophet forecast: 24-month history + 12-month forward + 80/95% CI per dept or total' },
-            { method: 'GET',  path: '/api/forecast/montecarlo',       role: 'Analyst',  desc: 'Monte Carlo fan chart: P10/P50/P90 × 12 months + per-month exceedance probabilities' },
-            { method: 'GET',  path: '/api/compensation',              role: 'Analyst',  desc: 'Comp-ratio per employee, OLS pay equity residuals, retention ROI, dept scorecards' },
-            { method: 'GET',  path: '/api/knowledge',                 role: 'Analyst',  desc: 'Knowledge domain map, SKH flags, knowledge_loss_score per employee, transfer roadmap' },
-            { method: 'GET',  path: '/api/mobility',                  role: 'Analyst',  desc: 'Career path suggestions, stagnation flags, succession depth per leadership role' },
-            { method: 'GET',  path: '/api/fairness',                  role: 'Director', desc: 'EEOC 4/5ths results, chi-square p-values, counterfactual deltas per (dimension, model)' },
-            { method: 'GET',  path: '/api/decision-room/sessions',    role: 'Manager',  desc: 'All sessions in scope with lifecycle state, participant list, and activity feed' },
-            { method: 'POST', path: '/api/decision-room/sessions',    role: 'Manager',  desc: 'Create session — body: {name, participants[], scenario} → session_id + Draft state' },
-            { method: 'GET',  path: '/api/resilience',                role: 'Director', desc: '6-dim resilience score, department breakdown, cascade simulation, intervention roadmap' },
-            { method: 'GET',  path: '/api/ld',                        role: 'Analyst',  desc: 'ILP training allocation, Pareto frontier, skill gap records, 12-cohort ROI history' },
-            { method: 'POST', path: '/api/narrative/impact',          role: 'Manager',  desc: 'Body: {employee_id} → LLM or template explanation of impact score SHAP breakdown' },
-            { method: 'POST', path: '/api/narrative/attrition',       role: 'Manager',  desc: 'Body: {employee_id} → plain-language attrition risk summary with top drivers' },
-            { method: 'POST', path: '/api/narrative/simulation',      role: 'Director', desc: 'Body: {simulation_id} → 3-paragraph outcome narrative for the full simulation result' },
-            { method: 'GET',  path: '/api/ohi',                       role: 'Executive',desc: 'OHI score, 6-sub-dimension breakdown, 24-month series, forecast, benchmark bands' },
-            { method: 'GET',  path: '/api/pulse',                     role: 'Analyst',  desc: 'Signal heatmap, early warning feed, 90-day timelines, team cohesion by department' },
-            { method: 'GET',  path: '/api/notifications',             role: 'Viewer',   desc: 'Active alerts in scope: attrition spikes, budget overruns, threshold breaches' },
-            { method: 'GET',  path: '/api/admin/audit',               role: 'Admin',    desc: 'Queryable audit log: filter by user, event_type, date range, outcome' },
+            { method: 'GET',  path: '/api/dashboard',                 role: 'Open',     desc: 'Impact scores, attrition risk, budget vs actual, Nexus flags for every employee' },
+            { method: 'POST', path: '/api/simulate',                  role: 'Open',     desc: 'Body: {budget_pct, force_retain[], exclude[], leadership_constraint, skills_constraint, headcount_cost} → retained set, constraints, objective' },
+            { method: 'GET',  path: '/api/predictive/attrition',      role: 'Open',     desc: 'Attrition risk per employee with its main driver (illustrative in heuristic mode)' },
+            { method: 'GET',  path: '/api/forecast/budget',           role: 'Open',     desc: 'Prophet forecast with 80/95% bands, per department and total' },
+            { method: 'GET',  path: '/api/forecast/montecarlo',       role: 'Open',     desc: 'Monte Carlo fan chart: P10/P50/P90 × 12 months + overspend probability' },
+            { method: 'GET',  path: '/api/compensation',              role: 'Open',     desc: 'Comp-ratio, OLS-adjusted pay gaps, retention ROI, department scorecards' },
+            { method: 'GET',  path: '/api/knowledge',                 role: 'Open',     desc: 'Knowledge domain map, SKH flags, knowledge loss score, transfer roadmap' },
+            { method: 'GET',  path: '/api/mobility',                  role: 'Open',     desc: 'Career path suggestions, stagnation flags, succession depth' },
+            { method: 'GET',  path: '/api/fairness',                  role: 'Open',     desc: 'EEOC 4/5ths results, chi-square p-values, counterfactual deltas' },
+            { method: 'GET',  path: '/api/decision-room/sessions',    role: 'Open',     desc: 'Sessions with lifecycle state, participants, overrides, conflicts and activity feed (more routes under /sessions/{id}/…)' },
+            { method: 'POST', path: '/api/decision-room/sessions',    role: 'Open',     desc: 'Create a session in Draft state' },
+            { method: 'GET',  path: '/api/resilience',                role: 'Open',     desc: '6-dimension resilience score; POST /api/resilience/scenario runs a disruption cascade' },
+            { method: 'GET',  path: '/api/ld',                        role: 'Open',     desc: 'Training catalog, skill gaps, ILP allocation; POST /api/ld/optimize and /api/ld/pareto' },
+            { method: 'POST', path: '/api/narrative/impact',          role: 'Open',     desc: 'LLM or template explanation of an employee\'s impact score (also /attrition, /simulation, /brief)' },
+            { method: 'GET',  path: '/api/ohi',                       role: 'Open',     desc: 'OHI score, 6 sub-dimensions, 24-month series, forecast, benchmark bands; POST /api/ohi/preview' },
+            { method: 'GET',  path: '/api/pulse',                     role: 'Open',     desc: 'Signal heatmap, early warning feed, 90-day timelines, team cohesion' },
+            { method: 'GET',  path: '/api/notifications',             role: 'Open',     desc: 'Active alerts: attrition spikes, budget overruns, threshold breaches' },
+            { method: 'POST', path: '/api/admin/demo/reset',          role: 'Open',     desc: 'Reset demo data (also /admin/demo/generate)' },
             { method: 'GET',  path: '/api/v1/health',                 role: 'None',     desc: 'Service health — no auth required' },
-            { method: 'GET',  path: '/api/v1/dashboard',              role: 'Bearer',   desc: 'KPI summary — salary gated by key scope (manager+ only)' },
+            { method: 'GET',  path: '/api/v1/dashboard',              role: 'Bearer',   desc: 'KPI summary — salary gated by key scope (manager and above)' },
             { method: 'GET',  path: '/api/v1/impact',                 role: 'Bearer',   desc: 'Per-employee impact scores — salary withheld below manager scope' },
             { method: 'GET',  path: '/api/v1/attrition-summary',      role: 'Bearer',   desc: 'Attrition risk distribution by tier and department' },
             { method: 'GET',  path: '/api/v1/ohi',                    role: 'Bearer',   desc: 'OHI score and 6-dimension breakdown' },
-            { method: 'GET',  path: '/api/v1/forecast',               role: 'Bearer',   desc: '6-month budget forecast with P10/P50/P90 bands' },
+            { method: 'GET',  path: '/api/v1/forecast',               role: 'Bearer',   desc: 'Illustrative 6-month projection around current payroll with a fixed ±6% band; not the Prophet forecast' },
             { method: 'GET',  path: '/api/v1/api-keys/sandbox',       role: 'None',     desc: 'Returns the demo sandbox key — immediate integration testing, no registration' },
-            { method: 'POST', path: '/api/v1/api-keys',               role: 'Bearer',   desc: 'Create a scoped API key — raw key returned once, SHA-256 hash stored' },
-            { method: 'POST', path: '/api/v1/webhooks',               role: 'Bearer',   desc: 'Register a webhook endpoint for one or more event types — secret returned once' },
-            { method: 'POST', path: '/api/v1/webhooks/{id}/test',     role: 'Bearer',   desc: 'Send a test delivery to the endpoint; response includes status and latency' },
+            { method: 'POST', path: '/api/v1/api-keys',               role: 'None',     desc: 'Create a scoped API key — raw key returned once, SHA-256 hash stored' },
+            { method: 'POST', path: '/api/v1/webhooks',               role: 'None',     desc: 'Register a webhook endpoint for one or more event types — secret returned once' },
+            { method: 'POST', path: '/api/v1/webhooks/{id}/test',     role: 'None',   desc: 'Send a test delivery to the endpoint; response includes status and latency' },
           ].map(({ method, path, role, desc }) => (
             <div key={path + method} style={{ display: 'grid', gridTemplateColumns: '58px 280px 1fr', gap: 16, padding: '11px 16px', background: 'var(--white)', borderRadius: 6, border: '1px solid var(--primary-10)', alignItems: 'start' }}>
               <span style={{ fontFamily: 'Courier New, monospace', fontSize: 10, fontWeight: 700, color: method === 'GET' ? '#1d4ed8' : '#6d28d9', backgroundColor: method === 'GET' ? '#eff6ff' : '#f5f3ff', padding: '2px 6px', borderRadius: 3, whiteSpace: 'nowrap', display: 'inline-block' }}>{method}</span>
               <span style={{ fontFamily: 'Courier New, monospace', fontSize: 11, color: '#1e293b' }}>{path}</span>
-              <span style={{ fontFamily: 'var(--fb)', fontSize: 12, color: '#475569', lineHeight: 1.6 }}><strong style={{ color: 'var(--mid)' }}>{role}+</strong> — {desc}</span>
+              <span style={{ fontFamily: 'var(--fb)', fontSize: 12, color: '#475569', lineHeight: 1.6 }}><strong style={{ color: 'var(--mid)' }}>{role}</strong> — {desc}</span>
             </div>
           ))}
         </div>
@@ -1021,57 +956,31 @@ Decision impact preview:
         {/* ── 5. Data schema ── */}
         <Eyebrow>Data Schema</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 8 }}>
-          Gold-layer tables (DuckDB) and audit table (PostgreSQL)
+          Pipeline schema (data_pipeline/schema.sql)
         </h2>
         <div style={mono}>{
-`dim_employee
-  employee_id       VARCHAR  PK   SHA-256 hashed for roles < Manager
-  department        VARCHAR       normalised taxonomy
-  role              VARCHAR
-  seniority_band    VARCHAR       [IC1–IC6, M1–M4, E1–E3]
-  hire_date         DATE
-  annual_salary     DECIMAL(12,2)
-  is_leader         BOOLEAN
-  is_nexus          BOOLEAN       betweenness_norm >= 70
-  impact_score      DECIMAL(5,2)  0–100, computed at Gold materialisation
-  attrition_risk    DECIMAL(5,2)  0–100, XGBoost calibrated probability × 100
-  attrition_driver  VARCHAR       SHAP top feature name
-  community_id      INTEGER       community label
+`PostgreSQL tables defined for the Bronze → Silver → Gold pipeline.
+The web application does not read them yet: it serves a seeded synthetic organization.
 
-dim_team
-  team_id           INTEGER  PK
-  team_name         VARCHAR
-  department        VARCHAR
-  manager_id        VARCHAR  FK → dim_employee.employee_id
+dim_employee      employee_id, full_name, email, role_title, seniority_level, department,
+                  team_id, manager_id, hire_date, annual_salary, annual_benefits, is_active,
+                  location, scenario_id, org_size
+dim_team          team_id, team_name, department, cost_center, parent_team_id, manager_id,
+                  annual_budget, scenario_id, org_size
+skills            skill_id, skill_name, category, is_critical, market_scarcity
+employee_skills   employee_id, skill_id, proficiency, is_primary
+fact_performance  employee_id, review_date, review_period, kpi_score, goals_met_pct,
+                  manager_rating, peer_rating
+fact_budget       team_id, fiscal_period, period_start, period_end, budgeted_amount,
+                  actual_amount, headcount_plan, headcount_actual
+fact_collaboration  source_id, target_id, relationship_type, interaction_weight, period
+demo_organizations  org_id, scenario_id, org_size, org_name, industry, total_employees, annual_budget
+audit_log         log_id, event_type, actor_id, resource_type, resource_id, payload (JSONB),
+                  ip_address, created_at
 
-fact_performance
-  employee_id       VARCHAR  FK
-  quarter           DATE          first day of quarter (ISO 8601)
-  kpi_score         DECIMAL(5,2)  0–100
-  review_rating     VARCHAR       [exceeds, meets, below, n/a]
-
-fact_budget
-  department        VARCHAR
-  month             DATE          first day of month
-  budgeted_cost     DECIMAL(12,2)
-  actual_cost       DECIMAL(12,2)
-  headcount_budget  INTEGER
-  headcount_actual  INTEGER
-
-skills                              employee_skills  (many-to-many join)
-  skill_id    INTEGER  PK             employee_id   VARCHAR  FK
-  skill_name  VARCHAR                 skill_id      INTEGER  FK
-  category    VARCHAR                 proficiency   VARCHAR  [beginner/intermediate/expert]
-  is_critical BOOLEAN
-
-audit_logs  (PostgreSQL — not DuckDB — append-only, no UPDATE/DELETE permitted)
-  log_id      BIGSERIAL  PK
-  user_id     VARCHAR
-  user_role   VARCHAR        role at time of action (immutable snapshot)
-  event_type  VARCHAR        [simulation_run, override, export, login, admin_action]
-  target_id   VARCHAR        employee_id or simulation_id
-  detail      JSONB          structured action record
-  created_at  TIMESTAMPTZ`
+The Gold layer (data_pipeline/gold_aggregate.py) builds aggregates in DuckDB.
+Impact score, attrition risk and community labels are computed by the analytics
+library at request time and are not stored columns.`
         }</div>
 
         <div style={divider} />
@@ -1079,22 +988,17 @@ audit_logs  (PostgreSQL — not DuckDB — append-only, no UPDATE/DELETE permitt
         {/* ── 6. Performance ── */}
         <Eyebrow>Performance Targets</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 24 }}>
-          Measured benchmarks
+          Limits, timeouts and measured figures
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
           {[
-            { metric: '< 100ms',   label: 'DuckDB full dashboard aggregation · 50K employees' },
-            { metric: '< 2s',      label: 'ILP solve · 5K-variable binary programme · CBC' },
-            { metric: '< 3s',      label: 'L&D ILP · top 150 employees × 15 programs · CBC' },
-            { metric: '< 500ms',   label: 'Impact scoring recalculation · full org · 50K employees' },
-            { metric: '< 5s',      label: 'Graph centrality · Brandes O(VE) · 5,000-node graph' },
-            { metric: '< 3s',      label: 'Pulse signal generation · 90 days × N employees × 6 signals · NumPy vectorised' },
-            { metric: '< 15%',     label: 'MAPE · Prophet 3-month forecast horizon · validation fold' },
-            { metric: '< 30s',     label: 'Monte Carlo · 2,000 simulations · 500 employees' },
-            { metric: 'AUC > 0.78',label: 'Attrition classifier · held-out test fold · XGBoost' },
-            { metric: '< 30s',     label: 'Narrative generation · Ollama mistral:7b with 30s hard timeout' },
-            { metric: '100 req/m', label: 'API v1 rate limit · token-bucket per key · in-process, no Redis' },
-            { metric: '>= 85%',    label: 'Unit test coverage target (pytest + pytest-cov)' },
+            { metric: '8 s',       label: 'Time limit per retention ILP solve · CBC' },
+            { metric: '~4.5 min',  label: 'Exact betweenness on a 5,000-node graph; above 1,000 people it is sampled with 200 pivot nodes (100 pivots kept a 0.91 rank correlation on the 500-person demo org)' },
+            { metric: '2,000',     label: 'Monte Carlo paths per run · 12 months · per-employee monthly draws' },
+            { metric: '90 × N × 6',label: 'Pulse signal array: days × employees × signals · vectorised NumPy' },
+            { metric: '30 s',      label: 'Ollama hard timeout · deterministic template fallback afterwards' },
+            { metric: '100 req/min',label: 'API v1 rate limit · token bucket per key · in-process, no Redis' },
+            { metric: '≥ 55%',     label: 'Test coverage floor enforced in CI (the suite is at about 73%)' },
           ].map(({ metric, label }) => (
             <div key={metric} style={{ ...card }}>
               <div style={{ fontFamily: 'var(--fd)', fontSize: 24, fontWeight: 300, color: 'var(--primary)', lineHeight: 1, marginBottom: 8 }}>{metric}</div>
@@ -1108,38 +1012,31 @@ audit_logs  (PostgreSQL — not DuckDB — append-only, no UPDATE/DELETE permitt
         {/* ── 7. Security ── */}
         <Eyebrow>Security Architecture</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 8 }}>
-          Zero data to external services — RBAC enforced at query layer
+          Local-only processing; access control as it stands in this release
         </h2>
         <p style={{ fontFamily: 'var(--fb)', fontSize: 13, color: '#475569', maxWidth: 700, lineHeight: 1.8, marginBottom: 24 }}>
-          Data isolation is enforced in the DuckDB WHERE clause, not in the UI. A scoped role cannot retrieve out-of-scope data regardless of how a request is constructed — the filter is injected by RBAC middleware before the query reaches DuckDB.
+          Nothing leaves the infrastructure the organization controls. Access control is implemented in a library module and enforced on the MCP server and the public API v1; the browser demo's internal routes are open and must be put behind an identity provider before any real deployment.
         </p>
         <div style={mono}>{
-`RBAC enforcement — query layer injection (FastAPI middleware):
+`Enforced today
+  /api/v1/*      Bearer API key  eibo_<scope>_<token>; only the SHA-256 hash is stored
+                 salary fields only for manager scope and above; 100 requests/min per key
+  Webhooks       HMAC-SHA256 signed payloads; destination URLs checked against
+                 private and loopback addresses before delivery
+  MCP server     role scope and salary masking from auth/rbac.py; employee names
+                 redacted by default; every tool call written to the audit log
+  Decision Room  a finalized session cannot be changed
+  Outbound       registered webhook URLs and a local Ollama only; no cloud APIs
 
-  dept_filter = rbac.get_scope(current_user)   →  list[str] | None  (None = org-wide)
-  if dept_filter:
-      query += f"WHERE department IN ({placeholders})"   ← parameterised, not interpolated
-      params += dept_filter
+Not enforced in the browser demo
+  /api/*         no authentication; the web app runs as a single demo user
+  Audit          web routes do not write to audit/ (the module, its query and report
+                 functions exist and the MCP server uses them)
+  Passwords, sessions and JWT are not implemented
 
-PII masking:
-  if current_user.role in {Viewer, Analyst}:
-      salary fields  →  salary_band string  (e.g. "$90K–$110K")
-      employee_id    →  SHA-256(employee_id + SALT)  (Silver layer, propagated to Gold)
-  Manager tier and above see exact figures
-
-Auth flow:
-  POST /auth/login  →  bcrypt.verify(password, stored_hash)       cost factor = 12
-                    →  jwt.encode({sub, role, scope, exp: now+8h}, RS256_private_key)
-  All protected routes →  jwt.decode(token, RS256_public_key)
-                       →  {role, scope} injected into request state
-
-OWASP controls:
-  A01 Broken Access Control  →  RBAC middleware on every protected route; no UI bypass possible
-  A03 Injection              →  DuckDB parameterised queries; no f-string SQL construction
-  A07 Auth failures          →  JWT expiry 8h; bcrypt cost 12; no server-side session storage
-  A09 Security logging       →  every request written to audit_logs (user, route, ts, outcome)
-
-Forbidden at all times: logging any value from salary, employee_id (clear), name, or email fields`
+Before production
+  Put /api/* behind an identity provider, apply the auth/rbac.py scope in the
+  service layer the way the MCP server does, and call the audit logger from the routers.`
         }</div>
 
         <div style={divider} />
@@ -1147,37 +1044,24 @@ Forbidden at all times: logging any value from salary, employee_id (clear), name
         {/* ── 8. Deployment ── */}
         <Eyebrow>Deployment Topology</Eyebrow>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 22, fontWeight: 300, color: 'var(--dark)', marginBottom: 8 }}>
-          Docker Compose — three services, single-node
+          Docker Compose — postgres, backend and frontend
         </h2>
         <div style={mono}>{
 `docker-compose.yml  (abridged)
 
-  postgres:
-    image: postgres:16-alpine
-    ports: "5432:5432"
-    volumes: postgres_data:/var/lib/postgresql/data
-    env: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
-    healthcheck: pg_isready -U $$POSTGRES_USER
+  postgres:   postgres:16-alpine · port 5432 · volume postgres_data
+              healthcheck: pg_isready
+  backend:    backend/Dockerfile (python:3.11-slim)
+              uvicorn backend.main:app --host 0.0.0.0 --port 8000
+              port 8000 · depends_on postgres (healthy) · healthcheck GET /api/health
+              env: POSTGRES_*, CORS_ORIGINS, LOG_LEVEL · volume ./:/app
+  frontend:   frontend/Dockerfile (node:20-alpine build → nginx:alpine)
+              host port 3000 → 80 · depends_on backend (healthy)
+  pgadmin:    optional, "dev" profile · port 5050
 
-  backend:
-    build: ./backend  (base: python:3.11-slim)
-    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-    ports: "8000:8000"
-    depends_on: postgres (condition: service_healthy)
-    volumes: ./backend:/app/backend  ← bind-mount enables --reload in dev
-    env: DATABASE_URL, JWT_SECRET, DEMO_MODE, SALT
-
-  frontend:
-    build: ./frontend  (base: node:20-alpine)
-    command: npm run dev -- --host 0.0.0.0  (vite preview in production build)
-    ports: "5173:5173"
-    depends_on: backend
-
-Trained model artefacts (XGBoost weights, Prophet serialised model) are written to
-backend/models/artefacts/ on first training run and loaded from disk on subsequent starts.
-
-No service makes outbound network calls at runtime.
-All three containers communicate on the internal Docker bridge network only.`
+Models are fitted in memory when needed; no trained artefacts are written to disk.
+The backend makes no calls to external services at runtime. Webhooks go to the URLs
+you register, and narratives go to a local Ollama if you run one.`
         }</div>
 
       </div>
@@ -1244,8 +1128,8 @@ export default function InfoPage({ onLaunch }: InfoPageProps) {
           </p>
           <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap', marginBottom: 40 }}>
             <KpiStat value="17"    label="Analytical capabilities across the workforce decision lifecycle" />
-            <KpiStat value="< 2s"  label="ILP optimization for 5,000 employees" />
-            <KpiStat value="100%"  label="Human override on every model suggestion" />
+            <KpiStat value="ILP"   label="Exact retention optimizer (PuLP / CBC), time-limited to 8 seconds per solve" />
+            <KpiStat value="Demo"  label="Synthetic organizations only: no HRIS is connected to the web app" />
             <KpiStat value="$0"    label="Licensing cost — fully open source" />
           </div>
 
