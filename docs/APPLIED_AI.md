@@ -171,7 +171,7 @@ The L&D optimizer reuses the same ILP pattern. It uses binary variables `y_{i,t}
   - **Hiring costs:** replacement cost overruns, triggered when someone departs.
 - Returns P10/P50/P90 fan-chart bands and the probability of exceeding the budget in each month.
 
-Both are live in the web app.
+Both are live in the web app. Both work in **monthly** cost per employee: the service converts annual salaries before calling them, and each simulated month is compared with `annual_budget / 12`. A departure removes that person's monthly cost from then on and adds a one-time replacement cost of 25 % of their annual cost; departed people are not backfilled, so simulated payroll drifts down over the horizon.
 
 ---
 
@@ -188,10 +188,16 @@ Both are live in the web app.
   - PTO utilization
   - after-hours ratio
   - network-size delta
-- **IsolationForest** (scikit-learn, contamination 10%) scores multivariate outliers across the six signals.
-- **CUSUM** control charts flag sustained drift against a 70-day baseline (k = 0.5σ, h = 3σ), checking the direction that indicates risk for each signal.
+- **IsolationForest** (scikit-learn) scores each person's **change** across the six signals: how far the mean of their last 5 days has moved from their own 70-day baseline, in baseline standard deviations, counted only in each signal's risk direction. It does not score current levels, which mostly reflect role and seniority. Scores above 0.5 count as anomalies, and they rank the early-warning feed.
+- **CUSUM** control charts flag sustained drift in the last 20 days against a 70-day baseline (k = 0.5σ, h = 5σ), checking the direction that indicates risk for each signal. Each series is first pre-whitened with an AR(1) model fitted on the baseline, so persistence in real, autocorrelated metadata is not read as drift. A person is alerted when at least **two** signals drift.
 
-**Known limitation.** The synthetic signals are generated as a cumulative random walk, which is not stationary. CUSUM assumes a stable in-control process, so on this data it flags every employee: "CUSUM alerts: 50 of 50". The synthetic generator and thresholds need recalibration before this metric is meaningful. See [Lessons Learned](LESSONS_LEARNED.md).
+**Synthetic signals and measured accuracy.** Demo signals are stationary daily noise around each person's level. A drift is planted only for employees with High or Critical retention risk: over the last 14 days their signals move 1.5 daily standard deviations in each signal's risk direction. That planted set is the ground truth the detector is measured against:
+
+- Across seven demo organizations (6,651 people), 1.7 % of people without drift are flagged, and 98.7 % of people with drift are caught.
+- On autocorrelated AR(1) noise with φ = 0.6 and no drift, whitening keeps false alarms at 6.2 %, against 59.5 % without it.
+- Isolation Forest on the drift features: ROC AUC 0.96–1.00 against the planted drift (0.82 on the former level features). At the 0.5 threshold, 2–6 % of people without drift are flagged. On the medium Scenario A organization, the early-warning top 15 went from 7 people with drift and 11 network brokers to 15 with drift and none.
+
+The former generator used a cumulative random walk, which is not stationary, so CUSUM flagged every employee ("CUSUM alerts: 50 of 50"). See [Lessons Learned](LESSONS_LEARNED.md#2-synthetic-data-must-be-checked-against-the-statistics-run-on-it).
 
 ---
 
