@@ -259,4 +259,4 @@ Each scenario is available in three sizes: **Small** (50 employees), **Medium** 
 | 19 | Workforce Intelligence API v1, webhooks, widgets, SDKs | Complete |
 | 20 | Real-time engagement signals, IsolationForest, CUSUM, Pulse UI | Complete |
 
-**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 789 tests
+**Codebase**: 75+ Python modules · React SPA (19 pages) · FastAPI REST layer (19 routers) · Python & JS SDKs · 4 embeddable widgets · 35,000+ lines · 797 tests

@@ -20,6 +20,10 @@ All organizations are synthetic (the demo generator in [demo_data/](../../demo_d
 ## Rebuilding the PDFs
 
 The HTML files are self-contained apart from web fonts and the screenshots in [../images/screenshots/](../images/screenshots/).
+
+Figures whose app screen has changed since this edition are frozen in [figures/](figures/), so the PDFs still rebuild with the
+caption's numbers. `figures/pulse-2026-11-25.png` is the Pulse page before the CUSUM and Isolation Forest fixes (50 CUSUM alerts
+for 50 people, Figure 15.3); the README screenshot now shows the fixed page.
 Print them from any Chromium browser (paper size Letter, margins none, background graphics on), or from the command line:
 
 ```bash
